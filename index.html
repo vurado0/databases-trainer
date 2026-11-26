@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="de" data-l="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB-Linie Lernbahnhof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, playful and kid-simple, exam terms always visible
+   IDEA a Tokyo railway line: every chapter is a station with a real 駅名標 sign
+   PICTURE station scene: ticket gate = trigger, IC card = role, passenger = row; a live mini-scene per concept
+   COLOUR white ground, ink, Yamanote line green, signal red, LED orange; night = lit station at night
+   TYPE Zen Kaku Gothic New (signage) + Inter (text) + JetBrains Mono (SQL)
+   LAYOUT sticky line map on top; scene beside its text from 900px, stacked title-picture-controls on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--alt:light-dark(#f4f7f2,#13181d);--ink:light-dark(#15181d,#eceff2);--mute:light-dark(#545c67,#a5adb8);--panel:light-dark(#ffffff,#1a1f25);--rule:light-dark(#d5dad1,#2c333b);--g:light-dark(#1b7d34,#5ccc78);--gf:light-dark(#e3f4e6,#132e1c);--gl:#2f9a44;--gd:#1e7431;--r:light-dark(#c21f19,#ff7b6e);--rf:light-dark(#fde9e7,#3a1915);--o:#f39800;--wall:light-dark(#edf1ea,#1b2128);--floor:light-dark(#d5d9cf,#262c34);--gate:light-dark(#c8cfd6,#3d4651);--gate2:light-dark(#8c98a5,#5c6873)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+html[data-l=de] body [lang=en],html[data-l=en] body [lang=de]{display:none!important}
+h1,h2,h3,.jp{font-family:"Zen Kaku Gothic New",Inter,sans-serif}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+em{font-style:italic;font-weight:700}
+code{font:14px "JetBrains Mono",monospace;background:var(--alt);border:1px solid var(--rule);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+ul.ico{list-style:none;padding:0;margin:0 0 12px}
+ul.ico li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;margin:6px 0}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 95%,transparent);border-bottom:2px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:12px;padding:6px max(16px,3vw);max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font:900 17px "Zen Kaku Gothic New";white-space:nowrap}
+.brand i{width:30px;height:30px;border-radius:50%;border:5px solid var(--gl);display:inline-block}
+.line{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;padding:4px 2px}
+.line::-webkit-scrollbar{display:none}
+.line a{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;padding:0 9px;position:relative;isolation:isolate;min-width:64px}
+.line a::before{content:"";position:absolute;top:18px;left:0;right:0;height:5px;background:var(--gl);z-index:-1}
+.line a:first-child::before{left:50%}.line a:last-child::before{right:50%}
+.bd{width:38px;height:38px;border:3px solid var(--gl);border-radius:9px;background:var(--bg);display:grid;place-items:center;align-content:center;line-height:1;font:900 15px "Zen Kaku Gothic New";color:var(--ink);transition:transform .3s,background .3s}
+.bd small{font-size:9px;display:block}
+.line a.on .bd{background:var(--gd);color:#fff;transform:scale(1.14)}
+.line a.on span{color:var(--ink);font-weight:700;text-decoration:underline}
+.ctl{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px Inter;min-height:40px;padding:0 12px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.st:nth-of-type(odd){background:var(--alt)}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{font:700 clamp(17px,2vw,22px)/1.3 "Zen Kaku Gothic New",Inter,sans-serif;color:var(--mute);margin:0}
+.heroGrid{display:grid;gap:20px;margin-top:18px;align-items:start}
+@media(min-width:900px){.heroGrid{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
+.scenebox{background:var(--wall);border:2px solid var(--rule);border-radius:18px;overflow:hidden}
+#scene{display:block;width:100%;height:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:2px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Inter;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--o);background:color-mix(in srgb,var(--o) 18%,var(--panel));text-decoration:underline}
+.info{background:var(--panel);border:2px solid var(--rule);border-radius:14px;padding:14px 16px;min-height:120px}
+.info b{display:block;font:900 19px "Zen Kaku Gothic New";margin-bottom:4px}
+.sign{background:#fff;color:#16191e;border:2px solid #c6cbd0;border-radius:14px;overflow:hidden;margin:0 0 30px;box-shadow:0 3px 0 #c6cbd0}
+.sign .s1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px 20px 12px;border-top:10px solid var(--gl)}
+.sign .big{width:74px;height:74px;border:6px solid var(--gl);border-radius:14px;display:grid;place-items:center;align-content:center;font:900 27px "Zen Kaku Gothic New";line-height:.95;text-align:center}
+.sign .big small{font-size:13px;display:block}
+.sign .kana{font:700 14px "Zen Kaku Gothic New";color:#4c545e;letter-spacing:.1em}
+.sign .kanji{font:900 clamp(30px,5vw,46px)/1.05 "Zen Kaku Gothic New";letter-spacing:.08em}
+.sign .lat{font:700 19px Inter;line-height:1.25}
+.sign .s2{display:flex;justify-content:space-between;gap:10px;background:var(--gd);color:#fff;font:700 14px Inter;padding:8px 16px}
+.k{display:grid;gap:28px;margin:0 0 48px;align-items:start}
+.k:last-child{margin-bottom:0}
+@media(min-width:900px){.k{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+.pic{background:var(--panel);border:2px solid var(--rule);border-radius:18px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:600 15px Inter;cursor:pointer;transition:transform .12s,background .2s;text-align:left}
+.b:hover{background:var(--alt)}.b:active{transform:translateY(2px)}
+.b.p{background:var(--gd);border-color:var(--gd);color:#fff}
+.b.w{border-style:dashed}
+.b code{background:transparent;border:0;padding:0;font-size:13px}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.n{border:2px solid var(--g);border-radius:12px;padding:12px 14px;margin:14px 0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;max-width:72ch}
+.n .lbl{display:block;font-weight:800;letter-spacing:.02em}
+.n.f{border-style:dashed;border-color:var(--r);background:var(--rf)}
+.n.f .lbl{text-decoration:underline}
+.n p{margin:0}
+pre{background:#12161b;color:#e8eaed;border-radius:12px;padding:38px 16px 14px;margin:12px 0;font:14px/1.55 "JetBrains Mono",monospace;overflow-x:auto;position:relative;white-space:pre}
+pre .kw{color:#86e09a;font-weight:600}pre .cm{color:#8f9aa6;font-style:italic}pre .str{color:#ffc46b}
+.cp{position:absolute;top:6px;right:6px;background:#262c33;color:#e8eaed;border:1px solid #3a424b;border-radius:7px;font:600 12px Inter;padding:4px 10px;cursor:pointer;min-height:28px}
+.led{background:#101316;color:#ffa31a;font:600 14px/1.5 "JetBrains Mono",monospace;border-radius:10px;padding:10px 14px;border:3px solid #2b3036;min-height:52px;overflow-wrap:anywhere}
+.led .gr{color:#62ff8f}.led .rd{color:#ff6b5e;font-weight:700}
+.term{background:#0e1114;color:#d6dde4;border-radius:12px;padding:12px;font:13.5px/1.5 "JetBrains Mono",monospace;min-height:110px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .q{color:#9fe0ad}.term .e{color:#ff8a80;font-weight:700}.term .w{color:#ffd27a}.term .m{color:#8f9aa6}
+.res{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border-radius:12px;border:2px solid var(--rule);margin-top:12px}
+.res .ic{width:26px;height:26px}
+.res.ok{border-color:var(--g);background:var(--gf)}
+.res.no{border-color:var(--r);background:repeating-linear-gradient(45deg,var(--rf) 0 10px,var(--panel) 10px 20px)}
+.res.sk{border-style:dotted;border-color:var(--mute)}
+.pop{animation:pop .45s ease-out}
+.shake{animation:shake .45s}
+@keyframes pop{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes rise{from{transform:translateY(26px);opacity:0}}
+@keyframes stampin{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(-14deg);opacity:1}100%{transform:rotate(-14deg)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.rv.in{animation:rise .6s ease-out both}
+.walk .bob{animation:bob .4s infinite}
+#hl{animation:dash 1s linear infinite}
+/* doors intro */
+#doors{position:fixed;inset:0;z-index:100;display:grid;place-items:center;animation:gone 0s 3.4s forwards}
+#doors .dp{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#b9c2ca,#dfe4e8);transition:transform 1s cubic-bezier(.7,0,.3,1)}
+#doors .dp::after{content:"";position:absolute;top:14%;height:34%;width:46%;background:#2a3540;border:8px solid #9aa5af;border-radius:14px}
+#doors .l{left:0;border-right:3px solid #6e7a85;animation:opl 1s 2.4s forwards}#doors .l::after{right:14%}
+#doors .r{right:0;border-left:3px solid #6e7a85;animation:opr 1s 2.4s forwards}#doors .r::after{left:14%}
+#doors .dm{position:relative;z-index:2;background:#fff;color:#16191e;border-radius:18px;padding:22px 26px;text-align:center;border:3px solid var(--gl);transition:opacity .4s;animation:fadeo .3s 2.3s forwards;max-width:calc(100vw - 32px)}
+#doors .dm .jp{font:900 26px "Zen Kaku Gothic New";letter-spacing:.1em}
+#doors.open .dp,#doors.open .dm,#doors.open{animation:none}
+#doors.open .l{transform:translateX(-101%)}#doors.open .r{transform:translateX(101%)}#doors.open .dm{opacity:0}#doors.open{pointer-events:none}
+@keyframes opl{to{transform:translateX(-101%)}}@keyframes opr{to{transform:translateX(101%)}}@keyframes fadeo{to{opacity:0}}@keyframes gone{to{visibility:hidden;pointer-events:none}}
+/* train cars */
+.trainbox{overflow:hidden;padding:10px 0 22px}
+.trn{display:flex;gap:6px}
+.trn.go{animation:arrive 1.3s cubic-bezier(.2,.8,.3,1)}
+@keyframes arrive{from{transform:translateX(-115%)}}
+.car{flex:1;position:relative;border:2px solid #7f8b96;border-radius:16px 16px 6px 6px;background:linear-gradient(to top,transparent 12px,var(--gl) 12px,var(--gl) 22px,transparent 22px),linear-gradient(#f2f4f6,#dfe3e7);color:#15181d;padding:12px 10px 30px;min-height:110px;cursor:pointer;text-align:left;font:inherit}
+.car:first-child{border-radius:30px 16px 6px 6px}
+.car::after{content:"";position:absolute;left:14%;right:14%;bottom:-14px;height:16px;background:radial-gradient(circle at 12px 8px,#3a4148 7px,transparent 8px) left/50% 100% repeat-x}
+.car[aria-pressed=true]{outline:4px solid var(--o);outline-offset:2px}
+.car .cn{display:block;font:700 15px "JetBrains Mono",monospace}
+.car .cl{display:block;font-size:13px;color:#3d454f}
+.rail{height:6px;background:repeating-linear-gradient(90deg,#6b737b 0 18px,transparent 18px 26px);margin-top:12px;border-radius:3px}
+/* scope */
+.sbox{border:3px solid var(--gl);border-radius:14px;padding:12px;position:relative}
+.sbox .slbl{font-size:13px;font-weight:700;color:var(--mute)}
+.sval{font:700 22px "JetBrains Mono",monospace;margin:4px 0 8px;transition:opacity .3s}
+.sval.dim{opacity:.45;text-decoration:line-through}
+.sbox.in{border-style:dashed;border-color:var(--o);transform:scale(.7);opacity:0;transition:transform .45s,opacity .45s;margin-top:6px}
+.sbox.in.show{transform:none;opacity:1}
+.codeln{list-style:none;margin:12px 0;padding:10px 0;background:#12161b;color:#cfd5db;border-radius:12px;font:13.5px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.codeln li{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.codeln li.cur{background:#26402c;color:#fff;border-left-color:#62ff8f;font-weight:600}
+.exp{min-height:52px;margin-top:10px;font-weight:500}
+/* decl cards */
+.decl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tk{border:2px solid var(--ink);border-radius:12px;padding:10px;background:var(--panel);position:relative}
+.tk h4{margin:0 0 6px;font:700 13px "JetBrains Mono",monospace}
+.slot{border:2px dashed var(--rule);border-radius:8px;padding:3px 8px;margin:4px 0;font:13px "JetBrains Mono",monospace}
+.slot.f{border-style:solid;border-color:var(--g)}
+.tk.blank .slot{opacity:0;transform:translateY(8px);transition:.35s}
+.tk.blank.filled .slot{opacity:1;transform:none}
+/* ring */
+.ringwrap{display:grid;gap:14px;align-items:center}
+@media(min-width:560px){.ringwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#ring{width:100%;max-width:300px;margin:0 auto;display:block}
+#rt{transition:transform .45s ease-in-out;transform-origin:150px 150px}
+.big{font:900 40px "Zen Kaku Gothic New";line-height:1}
+input[type=range]{width:100%;accent-color:var(--gd);height:30px}
+/* cursor */
+.plat{position:relative;border:2px solid var(--rule);border-radius:12px;min-height:84px;padding:10px;background:var(--alt);overflow:hidden}
+.q{display:flex;gap:8px;flex-wrap:wrap}
+.pax{border:2px solid var(--ink);border-radius:20px 20px 8px 8px;padding:6px 10px;font:600 13px Inter;background:var(--panel);transition:transform .5s,opacity .5s}
+.pax.gone{transform:translateX(160px) scale(.6);opacity:0}
+.shut{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#77818b 0 8px,#96a0a9 8px 16px);color:#fff;display:grid;place-items:center;font:900 18px "Zen Kaku Gothic New";letter-spacing:.2em;transition:transform .5s;z-index:2}
+.shut.up{transform:translateY(-102%)}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.var{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font:13px "JetBrains Mono",monospace}
+.var b{display:block;font-size:15px}
+/* raise */
+.track{position:relative;height:70px;border-radius:12px;background:var(--alt);border:2px solid var(--rule);overflow:hidden}
+.track .tr{position:absolute;top:14px;left:0;width:84px;height:38px;border-radius:16px 22px 6px 6px;background:linear-gradient(to top,transparent 6px,var(--gl) 6px,var(--gl) 12px,transparent 12px),#e8ebee;border:2px solid #7f8b96;animation:runr 3.2s linear infinite}
+.track.stop .tr{animation-play-state:paused}
+@keyframes runr{from{transform:translateX(-90px)}to{transform:translateX(700px)}}
+.stopsign{position:absolute;right:12px;top:10px;width:48px;height:48px;color:var(--r);opacity:0;transform:scale(.4);transition:.3s}
+.track.stop .stopsign{opacity:1;transform:none}
+.tx{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tx span{border:2px solid var(--g);border-radius:8px;padding:4px 10px;font:600 13px "JetBrains Mono",monospace;transition:transform .6s,opacity .6s}
+.tx.undo span{transform:translateY(30px) rotate(12deg);opacity:0;border-color:var(--r)}
+/* gate builder */
+.gate2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:stretch}
+.box{border:2px solid var(--rule);border-radius:12px;padding:10px;background:var(--alt);min-height:96px}
+.box h4{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.prog{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;font:600 13px "JetBrains Mono",monospace;background:var(--panel);animation:pop .4s}
+.gatebig{display:flex;align-items:center;gap:8px;font:600 13px "JetBrains Mono",monospace}
+.flash{animation:flsh .6s}
+@keyframes flsh{0%,100%{background:var(--alt)}40%{background:color-mix(in srgb,var(--o) 35%,var(--alt))}}
+/* lane */
+.lane{position:relative;height:170px;border-radius:12px;background:var(--alt);border:2px solid var(--rule);margin-top:4px}
+.lane .floorline{position:absolute;left:0;right:0;bottom:30px;height:10px;background:repeating-linear-gradient(90deg,#f2c200 0 10px,#d9a900 10px 12px)}
+.ls{position:absolute;bottom:44px;transform:translateX(-50%);text-align:center;font:600 12px Inter;width:96px}
+.ls .ic{width:34px;height:34px}
+.ls b{display:block;font:900 15px "Zen Kaku Gothic New"}
+.tok{position:absolute;bottom:44px;left:4%;transform:translateX(-50%);transition:left 1s ease-in-out;width:34px;height:58px}
+.tok .hd{width:22px;height:22px;border-radius:50%;background:#f1c9a5;border:2px solid #15181d;margin:0 auto}
+.tok .bdy{width:30px;height:32px;border-radius:12px 12px 4px 4px;background:#5a7bb5;border:2px solid #15181d;margin:-2px auto 0}
+.tag{position:absolute;bottom:108px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:600 12px "JetBrains Mono",monospace;white-space:nowrap;opacity:0;transition:opacity .3s}
+.tag.on{opacity:1;animation:stampin .5s}
+.tag.x{text-decoration:line-through;border-style:dashed}
+.ls.fl .ic{animation:blink .25s 3}
+/* row vs stmt */
+.grp{display:flex;gap:8px;flex-wrap:wrap;min-height:56px;align-items:end;margin:10px 0}
+.mini{width:30px;height:46px;position:relative;transition:transform .2s}
+.mini::before{content:"";position:absolute;top:0;left:7px;width:16px;height:16px;border-radius:50%;background:#f1c9a5;border:2px solid var(--ink)}
+.mini::after{content:"";position:absolute;bottom:0;left:2px;width:26px;height:28px;border-radius:10px 10px 3px 3px;background:#5a7bb5;border:2px solid var(--ink)}
+.mini.hit{transform:translateY(-8px)}
+.bells{display:flex;gap:6px;flex-wrap:wrap;min-height:34px}
+.bell{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:color-mix(in srgb,var(--o) 30%,var(--panel));animation:pop .35s}
+/* simulator */
+.ctlgrid{display:grid;gap:10px;margin-bottom:12px}
+.ctlgrid label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bottom:2px}
+.cards2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tick{border:2px solid var(--ink);border-radius:12px;padding:10px;background:linear-gradient(to right,var(--gl) 0 8px,var(--panel) 8px);padding-left:18px;min-height:96px;transition:transform .3s}
+.tick h4{margin:0;font:900 16px "Zen Kaku Gothic New"}
+.tick .v{font:600 14px "JetBrains Mono",monospace}
+.tick.null{background:repeating-linear-gradient(45deg,var(--alt) 0 8px,var(--panel) 8px 16px);border-style:dashed;color:var(--mute)}
+.tbl{display:grid;gap:4px;margin-top:8px}
+.tbl div{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--rule);border-radius:6px;padding:4px 8px;font:13px "JetBrains Mono",monospace;background:var(--panel)}
+.tbl div.new{border:2px solid var(--g);animation:pop .4s}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cap{font-size:13px;font-weight:700;color:var(--mute)}
+/* forms */
+.fld{display:grid;gap:4px;margin-bottom:8px}
+.fld label{font-size:13px;font-weight:700}
+input[type=text],input[type=number],select{font:16px Inter;min-height:44px;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--panel);color:var(--ink);width:100%}
+.err{color:var(--r);font-size:13px;font-weight:600;min-height:18px}
+.stampbox{position:relative}
+.stp{position:absolute;right:8px;top:4px;border:3px solid var(--r);color:var(--r);border-radius:8px;padding:0 6px;font:900 12px "Zen Kaku Gothic New";transform:rotate(-14deg);animation:stampin .5s}
+#wheel{width:100%;max-width:280px;display:block;margin:0 auto}
+#wp{transition:transform 1s cubic-bezier(.3,1.4,.5,1);transform-origin:140px 140px}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 14px "JetBrains Mono",monospace;margin:10px 0}
+.eq span{border:2px solid var(--ink);border-radius:8px;padding:3px 8px}
+.eq i{font-style:normal;color:var(--mute)}
+.receipt{background:#fffdf5;color:#222;border:1px solid #d8d3c0;border-radius:4px 4px 0 0;padding:8px 10px;font:12.5px/1.5 "JetBrains Mono",monospace;min-height:120px;box-shadow:inset 0 -10px 10px -10px #0002}
+.receipt div{animation:rise .35s ease-out;border-bottom:1px dashed #ccc}
+.slotp{height:12px;background:#2b3036;border-radius:6px;margin-bottom:-4px;position:relative;z-index:1}
+.ppl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pc{border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:center;position:relative;background:var(--panel)}
+.pc .big{font-size:44px}
+.fly{position:absolute;right:10px;top:6px;font:900 18px Inter;animation:flyup 1s forwards}
+@keyframes flyup{to{transform:translateY(-30px);opacity:0}}
+/* cards & roles */
+.cardsRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.ic-card{border-radius:14px;padding:12px;min-height:120px;position:relative;color:#15181d;background:linear-gradient(135deg,#dff2e3,#bfe6c8);border:2px solid #15181d}
+.ic-card .chipg{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#e8c55a,#b8902a);border:1px solid #7a5d10;margin-bottom:8px}
+.ic-card b{display:block;font:900 18px "Zen Kaku Gothic New"}
+.hexa{clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);background:linear-gradient(135deg,#fde7c7,#f7c98a);border:0;padding:12px 26px}
+.stampL{display:inline-block;border:2px solid currentColor;border-radius:6px;padding:0 6px;font:800 12px Inter;margin-top:6px}
+.grid4{display:grid;grid-template-columns:minmax(78px,auto) repeat(4,minmax(0,1fr));gap:4px;align-items:center;font-size:13px}
+.grid4 .h{font-weight:700;text-align:center;color:var(--mute);font-size:11px}
+.grid4 .t{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.tg{min-height:40px;border:2px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--mute);cursor:pointer;display:grid;place-items:center;position:relative}
+.tg[aria-pressed=true]{border-color:var(--gd);background:var(--gd);color:#fff}
+.tg[aria-pressed=true]::after{content:"✓";position:absolute;top:0;right:3px;font:700 11px Inter}
+.panel2{display:grid;gap:12px}
+@media(min-width:560px){.panel2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ph{font:900 15px "Zen Kaku Gothic New";margin:0 0 6px}
+.gates4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.g4{border:2px solid var(--rule);border-radius:10px;padding:8px;font-size:13px;min-height:78px;background:var(--panel)}
+.g4 b{display:block;font:600 13px "JetBrains Mono",monospace}
+.g4.ok{border-color:var(--g);background:var(--gf);animation:pop .35s}
+.g4.no{border-color:var(--r);border-style:dashed;background:repeating-linear-gradient(45deg,var(--rf) 0 8px,var(--panel) 8px 16px);animation:shake .4s}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.sp{border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink);min-height:74px;display:grid;place-items:center;gap:2px;font:700 12px "JetBrains Mono",monospace;cursor:pointer;padding:6px}
+.sp .ic{width:26px;height:26px}
+.sp[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.det{border:2px solid var(--ink);border-radius:14px;padding:14px;margin-top:12px;background:var(--panel)}
+.det .big{font-size:30px}
+.carrec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cf{border:2px dashed var(--rule);border-radius:10px;padding:8px;display:flex;justify-content:space-between;gap:6px;align-items:center;font:600 14px "JetBrains Mono",monospace}
+.cf.open{border:2px solid var(--g);background:var(--gf)}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;position:relative}
+.nd{border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:center;background:var(--panel);position:relative;min-height:104px;transition:.3s}
+.nd:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:22px;height:5px;background:var(--gl)}
+.nd.none{border-style:dashed;color:var(--mute);background:repeating-linear-gradient(45deg,var(--alt) 0 8px,var(--panel) 8px 16px)}
+.nd.none::after{background:var(--rule)}
+.nd b{display:block;font:900 16px "Zen Kaku Gothic New"}
+.pv{display:inline-flex;align-items:center;gap:4px;border:2px solid currentColor;border-radius:999px;padding:0 8px;font:700 13px "JetBrains Mono",monospace;margin-top:6px}
+.stations{display:flex;gap:8px;flex-wrap:wrap}
+.stn{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font:600 13px "JetBrains Mono",monospace;display:inline-flex;gap:6px;align-items:center;background:var(--panel);animation:pop .35s}
+.stn.k{border-color:var(--gd);background:var(--gf)}
+.stn:not(.k){border-style:dashed}
+.route{display:flex;align-items:center;gap:0;margin:10px 0 4px;position:relative}
+.route .rs{flex:1;text-align:center;font-size:12px;font-weight:600;position:relative;z-index:1}
+.route .rs i{display:block;width:22px;height:22px;border-radius:50%;border:4px solid var(--gl);background:var(--bg);margin:0 auto 4px}
+.route .rs.on i{background:var(--gd)}
+.route::before{content:"";position:absolute;left:12%;right:12%;top:9px;height:5px;background:var(--gl)}
+/* quiz */
+.qz{max-width:820px;margin:0 auto}
+.qline{display:flex;gap:4px;margin:0 0 16px}
+.qline i{flex:1;height:10px;border-radius:5px;background:var(--rule)}
+.qline i.ok{background:var(--gd)}.qline i.no{background:repeating-linear-gradient(45deg,var(--r) 0 4px,var(--rf) 4px 8px)}
+.qq{font:900 22px/1.3 "Zen Kaku Gothic New";margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opts .b{justify-content:flex-start;width:100%;font-weight:500}
+.opts .b.right{border-color:var(--g);background:var(--gf);font-weight:700}
+.opts .b.wrong{border-color:var(--r);border-style:dashed;text-decoration:line-through}
+details{border:2px solid var(--rule);border-radius:14px;padding:12px 16px;background:var(--panel);margin-top:20px}
+summary{cursor:pointer;font:900 18px "Zen Kaku Gothic New";min-height:32px}
+footer{border-top:10px solid var(--gl);font-size:14px;color:var(--mute)}
+@media(max-width:700px){.brand span{display:none}.line a{min-width:54px;padding:0 6px}.line a span{font-size:11px}}
+@media(max-width:600px){.bar{flex-wrap:wrap}.line{order:3;flex-basis:100%}.chain{grid-template-columns:1fr;gap:16px}.nd:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-16px;width:5px;height:14px}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#doors{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><path d="M4 15c2-6 9-8 14-4M18 5v6h-6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 7v6M16 10h6"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-broom" viewBox="0 0 24 24"><path d="M15 3l-4 9M6 12h10l2 9H4l2-9zM9 16v5M13 16v5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M6 15h4"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 5M22 9l-5 5"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.6 15a8 8 0 1 0 1.6-8.3L4 10"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 24 24"><path d="M9 3h6l-1 7h5v5H5v-5h5L9 3zM4 21h16"/></symbol>
+<symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 10v4h3l9 5V5L6 10H3zM18 8a5 5 0 0 1 0 8"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8l5-5zM8 12h8"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7L12 3z"/></symbol>
+<symbol id="i-gate" viewBox="0 0 24 24"><rect x="3" y="9" width="6" height="12" rx="1"/><rect x="15" y="9" width="6" height="12" rx="1"/><path d="M9 13h4M4 6h4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+</svg>
+
+<div id="doors"><div class="dp l"></div><div class="dp r"></div>
+ <div class="dm"><div class="jp">ドアが開きます</div><p style="margin:6px auto 14px"><span lang="de">Türen öffnen sich – willkommen auf der DB-Linie.</span><span lang="en">Doors opening – welcome aboard the DB Line.</span></p>
+ <button class="b p" id="enter" type="button"><svg class="ic"><use href="#i-snd"/></svg><span lang="de">Einsteigen mit Ton</span><span lang="en">Board with sound</span></button></div>
+</div>
+
+<header class="top">
+ <div class="bar">
+  <div class="brand"><i></i><span>DB線</span></div>
+  <nav class="line" id="nav" aria-label="Stationen">
+   <a href="#s1"><div class="bd"><small>DB</small>01</div><span lang="de">Start</span><span lang="en">Start</span></a>
+   <a href="#s2"><div class="bd"><small>DB</small>02</div><span>PL/pgSQL</span></a>
+   <a href="#s3"><div class="bd"><small>DB</small>03</div><span lang="de">Schleifen</span><span lang="en">Loops</span></a>
+   <a href="#s4"><div class="bd"><small>DB</small>04</div><span>Trigger</span></a>
+   <a href="#s5"><div class="bd"><small>DB</small>05</div><span>NEW/OLD</span></a>
+   <a href="#s6"><div class="bd"><small>DB</small>06</div><span lang="de">Beispiele</span><span lang="en">Examples</span></a>
+   <a href="#s7"><div class="bd"><small>DB</small>07</div><span lang="de">Rollen</span><span lang="en">Roles</span></a>
+   <a href="#s8"><div class="bd"><small>DB</small>08</div><span>GRANT</span></a>
+   <a href="#s9"><div class="bd"><small>DB</small>09</div><span lang="de">Testen</span><span lang="en">Testing</span></a>
+   <a href="#s10"><div class="bd"><small>DB</small>10</div><span>Quiz</span></a>
+  </nav>
+  <div class="ctl">
+   <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+   <button class="iconbtn" id="snd" type="button" aria-pressed="true" aria-label="Ton an/aus"><svg class="ic"><use href="#i-snd"/></svg></button>
+  </div>
+ </div>
+</header>
+
+<main>
+<!-- DB01 -->
+<section class="st band hero" id="s1"><div class="wrap">
+ <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
+  <div><h1><span lang="de">Die Datenbank ist ein Bahnhof</span><span lang="en">The database is a train station</span></h1><p class="sub"><span lang="de">Lab Test 2 · Teil 1: Trigger, Users/Roles, Privilegien</span><span lang="en">Lab Test 2 · Part 1: triggers, users/roles, privileges</span></p></div>
+  <div class="pill"><svg class="ic"><use href="#i-alert"/></svg><span lang="de">Prüfung Do 10.12.2026</span><span lang="en">Exam Thu 10 Dec 2026</span></div>
+ </div>
+ <div class="heroGrid">
+  <div class="scenebox">
+   <svg id="scene" viewBox="0 0 900 350" role="img" aria-labelledby="scT">
+    <title id="scT">Bahnhofsszene: Fahrgast, Ticketschranke, Zug, Anzeigetafel, Stationsbüro</title>
+    <defs>
+     <pattern id="tact" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f2c200"/><circle cx="6" cy="6" r="2.3" fill="#c99d00"/></pattern>
+     <clipPath id="doorclip"><rect x="700" y="178" width="60" height="128"/></clipPath>
+    </defs>
+    <rect width="900" height="300" fill="var(--wall)"/>
+    <g fill="var(--rule)"><rect x="40" y="6" width="160" height="8" rx="4"/><rect x="360" y="6" width="160" height="8" rx="4"/><rect x="680" y="6" width="160" height="8" rx="4"/></g>
+    <rect y="300" width="900" height="130" fill="var(--floor)"/>
+    <rect y="322" width="900" height="16" fill="url(#tact)"/>
+    <rect y="300" width="900" height="4" fill="var(--gate2)"/>
+    <g id="h-super">
+     <rect x="18" y="120" width="172" height="182" rx="6" fill="var(--panel)" stroke="var(--gate2)" stroke-width="2"/>
+     <rect x="34" y="150" width="140" height="84" rx="4" fill="#bcdcf0" stroke="#7f98aa" stroke-width="2"/>
+     <circle cx="104" cy="196" r="17" fill="#f1c9a5" stroke="#15181d" stroke-width="2"/>
+     <path d="M84 186h40l-4-12H88z" fill="#23395b" stroke="#15181d" stroke-width="2"/>
+     <rect x="96" y="176" width="16" height="5" fill="#f2c200"/>
+     <rect x="80" y="213" width="48" height="21" rx="8" fill="#23395b"/>
+     <text x="104" y="140" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="15" fill="var(--ink)">駅務室</text>
+     <text id="supT" x="104" y="262" text-anchor="middle" font-family="Inter" font-weight="700" font-size="13" fill="var(--ink)">Owner</text>
+     <text x="104" y="282" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="var(--mute)">postgres</text>
+    </g>
+    <g id="h-board">
+     <rect x="222" y="26" width="336" height="88" rx="8" fill="#101316" stroke="#2b3036" stroke-width="4"/>
+     <text id="bd1" x="240" y="60" font-family="JetBrains Mono" font-weight="600" font-size="17" fill="#ffa31a">普通 DB線 Lernlinie</text>
+     <text id="bd2" x="240" y="94" font-family="JetBrains Mono" font-weight="600" font-size="15" fill="#62ff8f">Next: Trigger</text>
+    </g>
+    <g id="h-table">
+     <line x1="730" y1="0" x2="730" y2="40" stroke="var(--gate2)" stroke-width="3"/><line x1="860" y1="0" x2="860" y2="40" stroke="var(--gate2)" stroke-width="3"/>
+     <rect x="700" y="40" width="186" height="60" rx="8" fill="#fff" stroke="#15181d" stroke-width="2"/>
+     <rect x="708" y="48" width="44" height="44" rx="8" fill="none" stroke="#2f9a44" stroke-width="5"/>
+     <text x="730" y="77" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="20" fill="#15181d">1</text>
+     <text id="tblT" x="762" y="66" font-family="Inter" font-weight="700" font-size="13" fill="#15181d">Gleis = Table</text>
+     <text x="762" y="88" font-family="JetBrains Mono" font-weight="600" font-size="16" fill="#15181d">emp</text>
+    </g>
+    <g id="h-train">
+     <rect x="660" y="148" width="260" height="164" rx="22" fill="#e6eaee" stroke="#7f8b96" stroke-width="3"/>
+     <rect x="780" y="172" width="54" height="50" rx="6" fill="#2d3946"/><rect x="846" y="172" width="54" height="50" rx="6" fill="#2d3946"/>
+     <rect x="700" y="178" width="60" height="128" fill="#2d3946"/>
+     <g clip-path="url(#doorclip)"><rect id="dl" x="700" y="178" width="30" height="128" fill="#d3d9df" stroke="#7f8b96" style="transition:transform .6s"/><rect id="dr" x="730" y="178" width="30" height="128" fill="#d3d9df" stroke="#7f8b96" style="transition:transform .6s"/></g>
+     <rect x="660" y="270" width="260" height="12" fill="#2f9a44"/>
+     <circle cx="700" cy="318" r="12" fill="#3a4148"/><circle cx="870" cy="318" r="12" fill="#3a4148"/>
+    </g>
+    <g opacity=".5"><circle cx="232" cy="186" r="14" fill="#f1c9a5" stroke="#15181d" stroke-width="2"/><rect x="214" y="202" width="36" height="74" rx="14" fill="#9a7ab5" stroke="#15181d" stroke-width="2"/><rect x="220" y="272" width="10" height="30" fill="#15181d"/><rect x="234" y="272" width="10" height="30" fill="#15181d"/></g>
+    <g id="h-row"><g id="pax" style="transition:transform 1.4s linear,opacity .4s"><g class="bob">
+     <rect x="302" y="272" width="11" height="32" rx="3" fill="#15181d"/><rect x="321" y="272" width="11" height="32" rx="3" fill="#15181d"/>
+     <rect x="296" y="196" width="44" height="82" rx="16" fill="#5a7bb5" stroke="#15181d" stroke-width="2"/>
+     <circle cx="318" cy="178" r="17" fill="#f1c9a5" stroke="#15181d" stroke-width="2"/>
+     <path d="M301 174a17 17 0 0 1 34 0z" fill="#2c2320"/>
+     <g id="h-role"><rect x="336" y="228" width="24" height="16" rx="3" fill="#bfe6c8" stroke="#15181d" stroke-width="2"/><rect x="340" y="232" width="7" height="5" fill="#d8b04a"/></g>
+    </g></g></g>
+    <g id="h-trigger">
+     <rect id="pad" x="560" y="202" width="14" height="44" rx="4" fill="#f05a28" stroke="#9c2b0c" stroke-width="2" style="transition:transform .35s"/>
+     <rect x="430" y="232" width="150" height="80" rx="8" fill="var(--gate)" stroke="var(--gate2)" stroke-width="2"/>
+     <rect x="430" y="226" width="150" height="12" rx="5" fill="var(--gate2)"/>
+     <rect x="442" y="214" width="42" height="14" rx="4" fill="#3a7bd5"/>
+     <g id="h-func"><rect x="496" y="200" width="70" height="26" rx="4" fill="#101316"/><text id="gd" x="531" y="218" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" font-size="13" fill="#62ff8f">READY</text></g>
+     <text x="505" y="280" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="16" fill="var(--ink)">改札</text>
+    </g>
+    <rect id="hl" x="0" y="0" width="0" height="0" rx="12" fill="none" stroke="#f39800" stroke-width="5" stroke-dasharray="12 4" opacity="0"/>
+   </svg>
+  </div>
+  <div>
+   <p class="cap" style="margin:0 0 6px"><span lang="de">Tippe ein Teil an – was ist was?</span><span lang="en">Tap a part – what is what?</span></p>
+   <div class="chips" id="chips"></div>
+   <div class="info" id="mapInfo" aria-live="polite"></div>
+   <div class="row">
+    <button class="b p" id="walkOk" type="button"><svg class="ic"><use href="#i-play"/></svg><span lang="de">Fahrgast einsteigen (INSERT)</span><span lang="en">Board a passenger (INSERT)</span></button>
+    <button class="b w" id="walkNo" type="button"><svg class="ic"><use href="#i-stop"/></svg><span lang="de">Ohne Karte (EXCEPTION)</span><span lang="en">No card (EXCEPTION)</span></button>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB02 -->
+<section class="st band" id="s2"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>02</div><div><div class="kana">じこくひょう</div><div class="kanji">時刻表</div><div class="lat">PL/pgSQL · <span lang="de">der Fahrplan des Servers</span><span lang="en">the server’s timetable</span></div></div></div><div class="s2"><span>← DB01 Start</span><span>DB03 <span lang="de">Schleifen</span><span lang="en">Loops</span> →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="trainbox"><div class="trn" id="trn">
+    <button class="car" type="button" data-car="0" aria-pressed="true"><span class="cn">DECLARE</span><span class="cl" lang="de">Gepäckwagen</span><span class="cl" lang="en">Luggage car</span></button>
+    <button class="car" type="button" data-car="1" aria-pressed="false"><span class="cn">BEGIN …</span><span class="cl" lang="de">Fahrgastwagen</span><span class="cl" lang="en">Passenger car</span></button>
+    <button class="car" type="button" data-car="2" aria-pressed="false"><span class="cn">END;</span><span class="cl" lang="de">Schlusswagen</span><span class="cl" lang="en">Last car</span></button>
+   </div><div class="rail"></div></div>
+   <div class="info" id="carInfo" aria-live="polite"></div>
+   <div class="row"><button class="b p" id="trnGo" type="button"><svg class="ic"><use href="#i-train"/></svg><span lang="de">Zug einfahren lassen</span><span lang="en">Let the train arrive</span></button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Ein Block ist ein Zug</span><span lang="en">A block is a train</span></h3>
+   <p lang="de"><em>PL/pgSQL</em> ist eine <em>procedural language</em>, die direkt im Postgres-Server läuft. Damit baust du Funktionen und Trigger, und du bekommst <code>IF</code>, Schleifen und Variablen zusätzlich zu SQL. Sie ist eine <em>block structured language</em>: Jeder Block ist ein Zug aus drei Wagen.</p>
+   <p lang="en"><em>PL/pgSQL</em> is a <em>procedural language</em> that runs inside the Postgres server. You build functions and triggers with it, and you get <code>IF</code>, loops and variables on top of SQL. It is a <em>block structured language</em>: every block is a train with three cars.</p>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p lang="de">Die Folien schreiben den Körper in <code>' … '</code>. Dann musst du Strings innen verdoppeln: <code>''Text''</code>. Mit <code>$$ … $$</code> entfällt das. In der Prüfung: <code>$$</code>.</p><p lang="en">The slides write the body in <code>' … '</code>. Then strings inside must be doubled: <code>''Text''</code>. With <code>$$ … $$</code> you don’t need that. In the exam: use <code>$$</code>.</p></div></div>
+<pre data-c>
+CREATE [OR REPLACE] FUNCTION name(parameter)
+RETURNS typ AS $$
+DECLARE
+    -- variables
+BEGIN
+    -- statements
+    RETURN wert;
+END;
+$$ LANGUAGE plpgsql;</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="sbox" id="so"><div class="slbl"><span class="jp">駅</span> · <span lang="de">Bahnhof = äußerer Block</span><span lang="en">Station = outer block</span></div><div class="sval" id="sov">amount = –</div>
+    <div class="sbox in" id="si"><div class="slbl"><span class="jp">売店</span> · <span lang="de">Kiosk = innerer Block</span><span lang="en">Kiosk = inner block</span></div><div class="sval">amount = 80</div></div>
+   </div>
+   <ol class="codeln" id="scl"></ol>
+   <div class="led" id="sled" aria-live="polite"></div>
+   <p class="exp" id="sexp" aria-live="polite"></p>
+   <div class="row"><button class="b" id="sb" type="button">←</button><button class="b p" id="sn" type="button"><span lang="de">Nächster Schritt</span><span lang="en">Next step</span> →</button><button class="b" id="sr" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Der Kiosk im Bahnhof: verschachtelte Blöcke</span><span lang="en">The kiosk inside the station: nested blocks</span></h3>
+   <p lang="de">Ein innerer Block ist wie ein Kiosk im Bahnhof. Hat er eine Variable mit <u>demselben Namen</u>, sieht man im Kiosk nur seine eigene. Die äußere ist nur verdeckt (<em>shadowed</em>), sie bleibt unverändert.</p>
+   <p lang="en">An inner block is like a kiosk inside the station. If it declares a variable with the <u>same name</u>, inside the kiosk you only see its own one. The outer one is just hidden (<em>shadowed</em>) and stays unchanged.</p>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Nach dem inneren <code>END;</code> gilt wieder die äußere Variable. Ergebnis: <b>50</b>, <u>nicht 80</u>.</p><p lang="en">After the inner <code>END;</code> the outer variable counts again. Result: <b>50</b>, <u>not 80</u>.</p></div></div>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="decl">
+    <div class="tk"><h4>myrow person%ROWTYPE</h4><div class="slot f">nid</div><div class="slot f">name</div><div class="slot f">age</div><p class="cap" style="margin:6px 0 0" lang="de">ganze Fahrkarte kopiert</p><p class="cap" style="margin:6px 0 0" lang="en">whole ticket copied</p></div>
+    <div class="tk"><h4>myfield person.name%TYPE</h4><div class="slot f">name : text</div><p class="cap" style="margin:6px 0 0" lang="de">nur ein Feld abgepaust</p><p class="cap" style="margin:6px 0 0" lang="en">one field traced</p></div>
+    <div class="tk blank" id="recCard"><h4>rec RECORD</h4><div class="slot f">idClient : 1</div><div class="slot f">name : 'Ana'</div><div class="slot f">surname : 'López'</div><p class="cap" style="margin:6px 0 0" id="recCap"></p></div>
+   </div>
+   <div class="row"><button class="b p" id="recGo" type="button"><code>SELECT * INTO rec …</code></button><button class="b" id="recReset" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Drei Kartenarten: Deklarationen</span><span lang="en">Three kinds of cards: declarations</span></h3>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-card"/></svg><span lang="de"><code>%ROWTYPE</code> (<em>row type</em>): Die Variable hat die Form einer ganzen Tabellenzeile.</span><span lang="en"><code>%ROWTYPE</code> (<em>row type</em>): the variable has the shape of a whole table row.</span></li>
+    <li><svg class="ic"><use href="#i-pen"/></svg><span lang="de"><code>%TYPE</code> (<em>attribute type</em>): übernimmt den Datentyp einer Spalte.</span><span lang="en"><code>%TYPE</code> (<em>attribute type</em>): takes the data type of one column.</span></li>
+    <li><svg class="ic"><use href="#i-skip"/></svg><span lang="de"><code>RECORD</code> (<em>record without specific format</em>): leere Karte, die Form kommt erst bei der Zuweisung.</span><span lang="en"><code>RECORD</code> (<em>record without specific format</em>): an empty card, it gets its shape only when you assign it.</span></li>
+   </ul>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p lang="de"><code>SELECT … INTO</code> ohne Treffer gibt <code>NULL</code> und setzt <code>FOUND = false</code>. Bei mehreren Treffern nimmt es <u>die erste Zeile</u>.</p><p lang="en"><code>SELECT … INTO</code> with no match gives <code>NULL</code> and sets <code>FOUND = false</code>. With several matches it takes <u>the first row</u>.</p></div></div>
+<pre data-c>
+DECLARE
+    user_id  INTEGER;
+    myrow    tableName%ROWTYPE;
+    myfield  tableName.attributeName%TYPE;
+    rec      RECORD;
+BEGIN
+    user_id := 20;                        -- assignment
+    SELECT * INTO rec FROM emp WHERE empname = myname;</pre>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB03 -->
+<section class="st band" id="s3"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>03</div><div><div class="kana">かんじょうせん</div><div class="kanji">環状線</div><div class="lat"><span lang="de">Schleifen, Cursor, Meldungen</span><span lang="en">Loops, cursors, messages</span></div></div></div><div class="s2"><span>← DB02 PL/pgSQL</span><span>DB04 Trigger →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="seg" id="lmode" style="margin-bottom:12px"></div>
+   <div class="ringwrap">
+    <svg id="ring" viewBox="0 0 300 300" role="img" aria-label="Ringlinie mit 8 Stationen">
+     <circle cx="150" cy="150" r="110" fill="none" stroke="#2f9a44" stroke-width="14"/>
+     <g id="rst"></g>
+     <g id="rt"><rect x="132" y="24" width="36" height="28" rx="8" fill="#e6eaee" stroke="#15181d" stroke-width="3"/><rect x="132" y="42" width="36" height="5" fill="#2f9a44"/></g>
+     <text id="ri" x="150" y="160" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="42" fill="var(--ink)">i = 0</text>
+    </svg>
+    <div>
+     <label class="cap" for="lN"><span lang="de">Aussteigen bei Station N =</span><span lang="en">Get off at station N =</span> <b id="lNv">5</b></label>
+     <input type="range" id="lN" min="1" max="7" step="1" value="5">
+     <pre data-c id="lcode"></pre>
+    </div>
+   </div>
+   <div class="led" id="lled" aria-live="polite"></div>
+   <div class="row"><button class="b p" id="lgo" type="button"><svg class="ic"><use href="#i-play"/></svg><span lang="de">Losfahren</span><span lang="en">Depart</span></button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">LOOP ist eine Ringlinie</span><span lang="en">LOOP is a circle line</span></h3>
+   <p lang="de"><code>LOOP … END LOOP;</code> ist wie die Yamanote-Linie: der Zug fährt immer im Kreis. Erst <code>EXIT WHEN</code> lässt dich aussteigen. <code>WHILE</code> prüft <u>vor</u> jeder Runde. <code>FOR i IN 1..N</code> zählt fest mit (nur <code>INTEGER</code>). <code>FOR rec IN SELECT …</code> fährt durch jede Ergebniszeile.</p>
+   <p lang="en"><code>LOOP … END LOOP;</code> is like the Yamanote line: the train runs in a circle forever. Only <code>EXIT WHEN</code> lets you get off. <code>WHILE</code> checks <u>before</u> each lap. <code>FOR i IN 1..N</code> counts a fixed number (only <code>INTEGER</code>). <code>FOR rec IN SELECT …</code> rides through every result row.</p>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de"><code>LOOP</code> ohne <code>EXIT</code> = Endlosschleife. Probier den Modus „Endlos“.</p><p lang="en"><code>LOOP</code> without <code>EXIT</code> = infinite loop. Try the “Endless” mode.</p></div></div>
+<pre data-c>
+IF bedingung THEN … ELSIF … THEN … ELSE … END IF;
+LOOP … END LOOP;
+EXIT WHEN bedingung;
+WHILE bedingung LOOP … END LOOP;
+FOR i IN 1..10 LOOP … END LOOP;
+FOR rec IN SELECT … LOOP … END LOOP;</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="plat" id="cplat"><div class="shut" id="cshut">CLOSED</div><div class="q" id="cq"></div></div>
+   <div class="vars"><div class="var">fila client%ROWTYPE<b id="cfila">–</b></div><div class="var">FOUND<b id="cfound">–</b></div></div>
+   <div class="led" id="cled" aria-live="polite"></div>
+   <div class="row">
+    <button class="b p" id="copen" type="button"><code>OPEN curs1 FOR SELECT * FROM client;</code></button>
+    <button class="b p" id="cfetch" type="button"><code>FETCH curs1 INTO fila;</code></button>
+    <button class="b" id="cclose" type="button"><code>CLOSE curs1;</code></button>
+    <button class="b" id="creset" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+   </div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Cursor: einer nach dem anderen einsteigen</span><span lang="en">Cursor: board one at a time</span></h3>
+   <p lang="de">Ein <em>cursor</em> lässt nicht alle Ergebniszeilen gleichzeitig in den Zug – sonst würde der Speicher platzen. Stattdessen: <code>OPEN</code> öffnet den Bahnsteig, <code>FETCH</code> holt den nächsten Fahrgast in die Variable, <code>CLOSE</code> schließt wieder.</p>
+   <p lang="en">A <em>cursor</em> doesn’t let all result rows into the train at once – memory would overflow. Instead: <code>OPEN</code> opens the platform, <code>FETCH</code> brings the next passenger into the variable, <code>CLOSE</code> closes it again.</p>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p lang="de">Kommt nach <code>FETCH</code> keine Zeile mehr, ist <code>FOUND = false</code> → <code>IF NOT FOUND THEN EXIT; END IF;</code></p><p lang="en">When <code>FETCH</code> gets no more rows, <code>FOUND = false</code> → <code>IF NOT FOUND THEN EXIT; END IF;</code></p></div></div>
+<pre data-c>
+curs1 refcursor;                                   -- unbound
+curs2 CURSOR FOR SELECT * FROM tenk1;
+curs3 CURSOR (key int) IS SELECT * FROM tenk1 WHERE unique1 = key;
+OPEN curs1 FOR SELECT * FROM foo WHERE key = mykey;
+OPEN curs3(42);
+FETCH curs1 INTO rowvar;
+CLOSE curs1;</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="track" id="rtrack"><div class="tr"></div><svg class="stopsign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-stop"/></svg></div>
+   <div class="tx" id="rtx"><span>INSERT #1</span><span>INSERT #2</span><span>INSERT #3</span></div>
+   <div class="led" id="rled" style="margin-top:12px" aria-live="polite"></div>
+   <div class="row">
+    <button class="b" data-r="INFO" type="button"><svg class="ic"><use href="#i-mega"/></svg>INFO</button>
+    <button class="b" data-r="NOTICE" type="button"><svg class="ic"><use href="#i-mega"/></svg>NOTICE</button>
+    <button class="b" data-r="WARNING" type="button"><svg class="ic"><use href="#i-mega"/></svg>WARNING</button>
+    <button class="b w" data-r="EXCEPTION" type="button"><svg class="ic"><use href="#i-stop"/></svg>EXCEPTION</button>
+    <button class="b" id="rreset" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+   </div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Durchsage oder Notbremse: RAISE</span><span lang="en">Announcement or emergency brake: RAISE</span></h3>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-mega"/></svg><span lang="de"><code>INFO</code>, <code>NOTICE</code>, <code>WARNING</code> = Durchsage. Nur eine Meldung, der Zug fährt weiter.</span><span lang="en"><code>INFO</code>, <code>NOTICE</code>, <code>WARNING</code> = announcement. Just a message, the train keeps going.</span></li>
+    <li><svg class="ic"><use href="#i-stop"/></svg><span lang="de"><code>EXCEPTION</code> = Notbremse. Fehler werfen und <u>abbrechen</u> – die Transaktion wird zurückgerollt (<em>rollback</em>).</span><span lang="en"><code>EXCEPTION</code> = emergency brake. Raise an error and <u>abort</u> – the transaction is rolled back.</span></li>
+   </ul>
+   <p lang="de"><code>%</code> ist ein Platzhalter. Er wird der Reihe nach durch die Variablen ersetzt.</p>
+   <p lang="en"><code>%</code> is a placeholder. It is replaced by the variables, in order.</p>
+<pre data-c>
+RAISE level 'format' [, variable [, …]];
+RAISE NOTICE 'Calling cs_create_job(%)', v_job_id;
+RAISE EXCEPTION 'Inexistent ID --> %', user_id;</pre>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB04 -->
+<section class="st band" id="s4"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>04</div><div><div class="kana">かいさつ</div><div class="kanji">改札</div><div class="lat">Trigger · <span lang="de">die Ticketschranke</span><span lang="en">the ticket gate</span></div></div></div><div class="s2"><span>← DB03 <span lang="de">Schleifen</span><span lang="en">Loops</span></span><span>DB05 NEW/OLD →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="gate2">
+    <div class="box" id="gStore"><h4>Schemas / public / Trigger Functions</h4><div id="gFn" class="cap" style="font-weight:500"></div></div>
+    <div class="box" id="gGate"><h4><span lang="de">Schranke an Tabelle</span><span lang="en">Gate on table</span> <code>emp</code></h4><div id="gTr" class="gatebig"></div></div>
+   </div>
+   <div class="row">
+    <button class="b p" id="g1" type="button">① <code>CREATE FUNCTION emp_stamp()</code></button>
+    <button class="b p" id="g2" type="button">② <code>CREATE TRIGGER emp_stamp …</code></button>
+    <button class="b" id="g3" type="button"><code>INSERT INTO emp …</code></button>
+    <button class="b w" id="g4" type="button"><code>SELECT emp_stamp();</code></button>
+    <button class="b w" id="g5" type="button"><code>DROP TRIGGER emp_stamp;</code></button>
+    <button class="b" id="g6" type="button"><code>DROP TRIGGER emp_stamp ON emp;</code></button>
+    <button class="b" id="g0" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+   </div>
+   <div class="term" id="gterm" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Die Schranke springt von selbst an</span><span lang="en">The gate reacts on its own</span></h3>
+   <p lang="de">Ein <em>trigger</em> ist ein Objekt, das an <u>einer Tabelle</u> hängt. Er läuft <u>automatisch</u> <em>BEFORE</em> oder <em>AFTER</em> einem <code>INSERT</code>, <code>UPDATE</code> oder <code>DELETE</code>. Niemand kann ihn per Hand aufrufen. Er gilt nur in seiner Datenbank.</p>
+   <p lang="en">A <em>trigger</em> is an object attached to <u>one table</u>. It runs <u>automatically</u> <em>BEFORE</em> or <em>AFTER</em> an <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code>. Nobody can call it by hand. It only exists in its own database.</p>
+   <p class="cap"><span lang="de">Warum Trigger?</span><span lang="en">Why triggers?</span></p>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-lock"/></svg><span lang="de">Nicht alles geht mit <em>referential integrity</em> oder <code>CHECK</code> (CHECK sieht nur die eigene Zeile).</span><span lang="en">Not everything works with <em>referential integrity</em> or <code>CHECK</code> (CHECK only sees its own row).</span></li>
+    <li><svg class="ic"><use href="#i-pen"/></svg><span lang="de">Einziger Weg für automatische <em>derived attributes</em>.</span><span lang="en">The only way to fill <em>derived attributes</em> automatically.</span></li>
+    <li><svg class="ic"><use href="#i-cam"/></svg><span lang="de">Kontrolle, Administration, Sicherheit (z. B. Protokoll).</span><span lang="en">Control, administration, security (e.g. logging).</span></li>
+   </ul>
+   <p lang="de"><b>Zwei Schritte:</b> ① die <b>Funktion</b> = Programm im Automaten, sie bestimmt <u>was</u> passiert. ② der <b>Trigger</b> = Einbau an der Schranke, er bestimmt <u>wann</u> und <u>welche</u> Funktion.</p>
+   <p lang="en"><b>Two steps:</b> ① the <b>function</b> = the program in the machine, it decides <u>what</u> happens. ② the <b>trigger</b> = installing it at the gate, it decides <u>when</u> and <u>which</u> function.</p>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Erst die Funktion, dann den Trigger. <code>DROP TRIGGER</code> braucht immer <code>ON tabelle</code>.</p><p lang="en">Function first, then the trigger. <code>DROP TRIGGER</code> always needs <code>ON table</code>.</p></div></div>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p lang="de">Seit PostgreSQL 11 heißt es offiziell <code>EXECUTE FUNCTION</code>. <code>EXECUTE PROCEDURE</code> (Folien) geht weiterhin.</p><p lang="en">Since PostgreSQL 11 the official form is <code>EXECUTE FUNCTION</code>. <code>EXECUTE PROCEDURE</code> (slides) still works.</p></div></div>
+<pre data-c>
+-- ① trigger function
+CREATE OR REPLACE FUNCTION funktionsname()
+RETURNS trigger AS $$          -- return type MUST be trigger
+BEGIN
+    RETURN NEW;                -- or RETURN NULL / RETURN OLD
+END;
+$$ LANGUAGE plpgsql;
+
+-- ② trigger
+CREATE TRIGGER name
+{ BEFORE | AFTER } { event [ OR ... ] }
+ON table
+[ FOR [ EACH ] { ROW | STATEMENT } ]
+EXECUTE PROCEDURE funcname ( arguments );
+
+DROP TRIGGER name ON table [ CASCADE | RESTRICT ];</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="lane" id="lane">
+    <div class="floorline"></div>
+    <div class="ls" style="left:28%" id="lsB"><svg class="ic"><use href="#i-gate"/></svg><b>BEFORE</b><span lang="de">Türsteher</span><span lang="en">Doorman</span></div>
+    <div class="ls" style="left:58%"><svg class="ic"><use href="#i-train"/></svg><b>emp</b><span>count(*) = <span id="lcnt">3</span></span></div>
+    <div class="ls" style="left:86%" id="lsA"><svg class="ic"><use href="#i-cam"/></svg><b>AFTER</b><span lang="de">Fotograf</span><span lang="en">Photographer</span></div>
+    <div class="tag" id="ltag"></div>
+    <div class="tok" id="ltok"><div class="hd"></div><div class="bdy"></div></div>
+   </div>
+   <div class="res sk" id="lres"><svg class="ic"><use href="#i-play"/></svg><div><span lang="de">Wähle BEFORE oder AFTER und schau, wann gezählt wird.</span><span lang="en">Pick BEFORE or AFTER and watch when the row is counted.</span></div></div>
+   <div class="row"><button class="b p" id="lB" type="button">INSERT + BEFORE</button><button class="b p" id="lA" type="button">INSERT + AFTER</button><button class="b" id="l0" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Türsteher oder Fotograf? BEFORE vs. AFTER</span><span lang="en">Doorman or photographer? BEFORE vs AFTER</span></h3>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-gate"/></svg><span lang="de"><b>BEFORE</b> = Türsteher <u>vor</u> der Tür. Er prüft Daten und darf sie verändern, bevor sie geschrieben werden (Validierung, Stempel, abgeleitete Werte). <code>NEW</code> ändern wirkt.</span><span lang="en"><b>BEFORE</b> = doorman <u>in front</u> of the door. He checks the data and may change it before it is written (validation, stamps, derived values). Changing <code>NEW</code> works.</span></li>
+    <li><svg class="ic"><use href="#i-cam"/></svg><span lang="de"><b>AFTER</b> = Fotograf <u>drinnen</u>. Die Änderung ist schon passiert – gut für Folgeaktionen (Log, Zähler in anderer Tabelle). <code>NEW</code> ändern wirkt <u>nicht</u> mehr.</span><span lang="en"><b>AFTER</b> = photographer <u>inside</u>. The change already happened – good for follow-up actions (log, counter in another table). Changing <code>NEW</code> has <u>no</u> effect.</span></li>
+   </ul>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p lang="de">Bei <b>BEFORE INSERT</b> zählt <code>count(*)</code> die neue Zeile <u>noch nicht</u>, bei <b>AFTER</b> schon.</p><p lang="en">In <b>BEFORE INSERT</b>, <code>count(*)</code> does <u>not yet</u> count the new row, in <b>AFTER</b> it does.</p></div></div>
+<pre data-c>
+CREATE OR REPLACE FUNCTION count_people() RETURNS trigger AS $$
+DECLARE T1 integer;
+BEGIN
+    SELECT count(*) INTO T1 FROM "person";
+    RAISE NOTICE 'There are % people', T1;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_count AFTER INSERT ON person
+FOR EACH ROW EXECUTE PROCEDURE count_people();</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <label class="cap" for="rsK"><code>UPDATE emp SET …</code> <span lang="de">trifft</span><span lang="en">hits</span> <b id="rsKv">3</b> <span lang="de">Zeilen</span><span lang="en">rows</span></label>
+   <input type="range" id="rsK" min="0" max="6" step="1" value="3">
+   <div class="grp" id="rsG"></div>
+   <p class="cap" style="margin:0"><span lang="de">Trigger feuert:</span><span lang="en">Trigger fires:</span> <b id="rsN">0</b>×</p>
+   <div class="bells" id="rsB"></div>
+   <div class="res sk" id="rsRes"><svg class="ic"><use href="#i-play"/></svg><div><span lang="de">Starte ROW oder STATEMENT.</span><span lang="en">Start ROW or STATEMENT.</span></div></div>
+   <div class="row"><button class="b p" id="rsRow" type="button">FOR EACH ROW</button><button class="b p" id="rsSt" type="button">FOR EACH STATEMENT</button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Pro Fahrgast oder pro Zug? ROW vs. STATEMENT</span><span lang="en">Per passenger or per train? ROW vs STATEMENT</span></h3>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-users"/></svg><span lang="de"><code>FOR EACH ROW</code>: piept <u>einmal pro betroffener Zeile</u>. Nur hier gibt es <code>NEW</code> und <code>OLD</code>.</span><span lang="en"><code>FOR EACH ROW</code>: beeps <u>once per affected row</u>. Only here do you get <code>NEW</code> and <code>OLD</code>.</span></li>
+    <li><svg class="ic"><use href="#i-mega"/></svg><span lang="de"><code>FOR EACH STATEMENT</code> (Standard): <u>eine</u> Durchsage pro SQL-Befehl – auch bei 0 Zeilen. <code>NEW</code>/<code>OLD</code> sind <code>NULL</code>.</span><span lang="en"><code>FOR EACH STATEMENT</code> (default): <u>one</u> announcement per SQL command – even for 0 rows. <code>NEW</code>/<code>OLD</code> are <code>NULL</code>.</span></li>
+   </ul>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Schreibst du nichts, ist es <code>STATEMENT</code>. Benutzt du <code>NEW</code>/<code>OLD</code>, brauchst du <code>FOR EACH ROW</code>.</p><p lang="en">If you write nothing, it’s <code>STATEMENT</code>. If you use <code>NEW</code>/<code>OLD</code>, you need <code>FOR EACH ROW</code>.</p></div></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB05 -->
+<section class="st band" id="s5"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>05</div><div><div class="kana">きっぷ</div><div class="kanji">切符</div><div class="lat">NEW · OLD · RETURN · TG_*</div></div></div><div class="s2"><span>← DB04 Trigger</span><span>DB06 <span lang="de">Beispiele</span><span lang="en">Examples</span> →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="ctlgrid">
+    <div><label><span lang="de">Zeitpunkt</span><span lang="en">Timing</span></label><div class="seg" id="smW"></div></div>
+    <div><label><span lang="de">Operation</span><span lang="en">Operation</span></label><div class="seg" id="smO"></div></div>
+    <div><label><span lang="de">Ebene</span><span lang="en">Level</span></label><div class="seg" id="smL"></div></div>
+    <div><label><span lang="de">Die Funktion macht …</span><span lang="en">The function does …</span></label><div class="seg" id="smR"></div></div>
+   </div>
+   <div class="cards2"><div class="tick" id="tOld"></div><div class="tick" id="tNew"></div></div>
+   <div class="led" id="smBoard" style="margin-top:10px"></div>
+   <div class="row"><button class="b p" id="smGo" type="button"><svg class="ic"><use href="#i-play"/></svg><span lang="de">Trigger auslösen</span><span lang="en">Fire the trigger</span></button><button class="b w" id="smTrap" type="button"><span lang="de">Falle laden: BEFORE DELETE + RETURN NEW</span><span lang="en">Load trap: BEFORE DELETE + RETURN NEW</span></button></div>
+   <div class="res sk" id="smRes"><svg class="ic"><use href="#i-play"/></svg><div><span lang="de">Stell ein und drück „Trigger auslösen“.</span><span lang="en">Choose settings and press “Fire the trigger”.</span></div></div>
+   <div class="two" style="margin-top:12px"><div><div class="cap"><span lang="de">Tabelle emp vorher</span><span lang="en">Table emp before</span></div><div class="tbl" id="smBefore"></div></div><div><div class="cap"><span lang="de">Tabelle emp nachher</span><span lang="en">Table emp after</span></div><div class="tbl" id="smAfter"></div></div></div>
+   <pre data-c id="smCode"></pre>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Vorher-Karte, Nachher-Karte</span><span lang="en">Before card, after card</span></h3>
+   <p lang="de">Stell dir eine IC-Karte vor, die aufgeladen wird. <code>OLD</code> ist die Karte <u>vorher</u>, <code>NEW</code> die Karte <u>nachher</u>. Beide gibt es nur bei <code>FOR EACH ROW</code>.</p>
+   <p lang="en">Picture an IC card being topped up. <code>OLD</code> is the card <u>before</u>, <code>NEW</code> the card <u>after</u>. Both exist only with <code>FOR EACH ROW</code>.</p>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-plus"/></svg><span><b>INSERT</b>: <span lang="de">nur</span><span lang="en">only</span> <code>NEW</code></span></li>
+    <li><svg class="ic"><use href="#i-pen"/></svg><span><b>UPDATE</b>: <code>NEW</code> + <code>OLD</code></span></li>
+    <li><svg class="ic"><use href="#i-trash"/></svg><span><b>DELETE</b>: <span lang="de">nur</span><span lang="en">only</span> <code>OLD</code></span></li>
+   </ul>
+   <h3 style="margin-top:22px"><span lang="de">Was gibt die Funktion zurück?</span><span lang="en">What does the function return?</span></h3>
+   <ul class="ico">
+    <li><svg class="ic ok"><use href="#i-ok"/></svg><span lang="de"><b>BEFORE ROW, INSERT/UPDATE:</b> <code>RETURN NEW;</code> → Zeile (ggf. verändert) wird geschrieben.</span><span lang="en"><b>BEFORE ROW, INSERT/UPDATE:</b> <code>RETURN NEW;</code> → the (maybe changed) row is written.</span></li>
+    <li><svg class="ic ok"><use href="#i-ok"/></svg><span lang="de"><b>BEFORE ROW, DELETE:</b> <code>RETURN OLD;</code> → Löschen läuft.</span><span lang="en"><b>BEFORE ROW, DELETE:</b> <code>RETURN OLD;</code> → the delete happens.</span></li>
+    <li><svg class="ic"><use href="#i-skip"/></svg><span lang="de"><b>BEFORE ROW:</b> <code>RETURN NULL;</code> → diese Zeile wird <u>still übersprungen</u> (kein Fehler).</span><span lang="en"><b>BEFORE ROW:</b> <code>RETURN NULL;</code> → this row is <u>silently skipped</u> (no error).</span></li>
+    <li><svg class="ic"><use href="#i-cam"/></svg><span lang="de"><b>AFTER / STATEMENT:</b> Rückgabe wird <u>ignoriert</u> (meist <code>RETURN NULL;</code>).</span><span lang="en"><b>AFTER / STATEMENT:</b> the return value is <u>ignored</u> (usually <code>RETURN NULL;</code>).</span></li>
+    <li><svg class="ic"><use href="#i-stop"/></svg><span lang="de"><b>Fehler:</b> <code>RAISE EXCEPTION</code> → ganze Anweisung abgebrochen.</span><span lang="en"><b>Error:</b> <code>RAISE EXCEPTION</code> → the whole statement is aborted.</span></li>
+   </ul>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Bei <b>BEFORE DELETE</b> <code>RETURN NEW</code> → <code>NEW</code> ist <code>NULL</code> → <u>nichts wird gelöscht</u>. Bei DELETE immer <code>OLD</code> zurückgeben.</p><p lang="en">In <b>BEFORE DELETE</b>, <code>RETURN NEW</code> → <code>NEW</code> is <code>NULL</code> → <u>nothing is deleted</u>. For DELETE always return <code>OLD</code>.</p></div></div>
+   <h3 style="margin-top:22px"><span lang="de">Die Anzeigetafel: TG_-Variablen</span><span lang="en">The departure board: TG_ variables</span></h3>
+   <p lang="de">Die Tafel im Simulator zeigt sie live. Am wichtigsten: <code>TG_OP</code> (welche Operation) – damit baut man einen Trigger für alle drei Fälle. Dazu <code>TG_NAME</code>, <code>TG_WHEN</code>, <code>TG_LEVEL</code>, <code>TG_RELID</code>, <code>TG_RELNAME</code> (neuer: <code>TG_TABLE_NAME</code>), <code>TG_NARGS</code> und <code>TG_ARGV[]</code> (Index ab <b>0</b>).</p>
+   <p lang="en">The board in the simulator shows them live. Most important: <code>TG_OP</code> (which operation) – with it one trigger can handle all three cases. Also <code>TG_NAME</code>, <code>TG_WHEN</code>, <code>TG_LEVEL</code>, <code>TG_RELID</code>, <code>TG_RELNAME</code> (newer: <code>TG_TABLE_NAME</code>), <code>TG_NARGS</code> and <code>TG_ARGV[]</code> (index starts at <b>0</b>).</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB06 -->
+<section class="st band" id="s6"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>06</div><div><div class="kana">じつれい</div><div class="kanji">実例</div><div class="lat"><span lang="de">Trigger-Beispiele aus den Folien</span><span lang="en">Trigger examples from the slides</span></div></div></div><div class="s2"><span>← DB05 NEW/OLD</span><span>DB07 <span lang="de">Rollen</span><span lang="en">Roles</span> →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="two">
+    <div class="fld"><label for="esN">name</label><input type="text" id="esN" value="Ana"></div>
+    <div class="fld"><label for="esS">salary</label><input type="number" id="esS" value="1200"></div>
+   </div>
+   <div class="fld"><label for="esU">current_user</label><select id="esU"><option>postgres</option><option>ana</option><option>newuser</option></select></div>
+   <div class="row">
+    <button class="b p" id="esGo" type="button"><code>INSERT INTO emp …</code></button>
+    <button class="b w" data-es="noname" type="button"><span lang="de">ohne Name</span><span lang="en">no name</span></button>
+    <button class="b w" data-es="nosal" type="button"><span lang="de">ohne Gehalt</span><span lang="en">no salary</span></button>
+    <button class="b w" data-es="neg" type="button"><span lang="de">negatives Gehalt</span><span lang="en">negative salary</span></button>
+   </div>
+   <div class="res sk" id="esRes"><svg class="ic"><use href="#i-stamp"/></svg><div><span lang="de">Füge eine Zeile ein – der Trigger prüft und stempelt.</span><span lang="en">Insert a row – the trigger checks and stamps it.</span></div></div>
+   <div class="tbl" id="esTbl" style="margin-top:12px"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Beispiel 1: Prüfen + Stempeln (emp_stamp)</span><span lang="en">Example 1: check + stamp (emp_stamp)</span></h3>
+   <p lang="de">Der Türsteher-Trigger prüft jeden neuen Fahrgast: Name da? Gehalt da? Nicht negativ? Dann drückt er Datum und Benutzer als Stempel auf die Karte. Muster: <b>BEFORE + ROW, prüft NEW, ändert NEW, gibt NEW zurück.</b></p>
+   <p lang="en">The doorman trigger checks every new passenger: name present? salary present? not negative? Then it stamps date and user onto the card. Pattern: <b>BEFORE + ROW, checks NEW, changes NEW, returns NEW.</b></p>
+<pre data-c>
+CREATE FUNCTION emp_stamp() RETURNS trigger AS $$
+BEGIN
+    IF NEW.name IS NULL THEN
+        RAISE EXCEPTION 'The name cannot be NULL';
+    END IF;
+    IF NEW.salary IS NULL THEN
+        RAISE EXCEPTION '% has a NULL salary', NEW.name;
+    END IF;
+    IF NEW.salary &lt; 0 THEN
+        RAISE EXCEPTION '% cannot have a negative salary', NEW.name;
+    END IF;
+    NEW.lastDate := now();
+    NEW.lastUser := current_user;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER emp_stamp BEFORE INSERT OR UPDATE ON emp
+FOR EACH ROW EXECUTE PROCEDURE emp_stamp();</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <svg id="wheel" viewBox="0 0 280 280" role="img" aria-label="Buchstabenrad mit 23 Kontrollbuchstaben">
+    <circle cx="140" cy="140" r="124" fill="var(--alt)" stroke="#2f9a44" stroke-width="8"/>
+    <g id="wl"></g>
+    <g id="wp"><path d="M140 140 L140 44" stroke="var(--o)" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="140" r="12" fill="var(--o)"/></g>
+   </svg>
+   <div class="fld" style="margin-top:10px"><label for="nid">NID / DNI</label><input type="text" id="nid" value="12345678Z" maxlength="9" autocomplete="off"></div>
+   <div class="err" id="nidErr"></div>
+   <div class="eq" id="nidEq"></div>
+   <div class="row"><button class="b p" id="nidGo" type="button"><code>INSERT INTO person …</code></button><button class="b" id="nidRand" type="button"><span lang="de">Zufällige gültige NID</span><span lang="en">Random valid NID</span></button></div>
+   <div class="res sk" id="nidRes"><svg class="ic"><use href="#i-card"/></svg><div><span lang="de">8 Ziffern + 1 Buchstabe eingeben.</span><span lang="en">Enter 8 digits + 1 letter.</span></div></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Beispiel 2: NID-Prüfung</span><span lang="en">Example 2: NID check</span></h3>
+   <p lang="de">Eine spanische NID hat 8 Ziffern und einen Kontrollbuchstaben. Die Zahl wird durch 23 geteilt, der <b>Rest</b> zeigt auf dem Rad auf den richtigen Buchstaben. Passt er zum gelesenen Buchstaben → <code>NOTICE</code>, sonst <code>EXCEPTION</code>.</p>
+   <p lang="en">A Spanish NID has 8 digits and a check letter. The number is divided by 23, the <b>remainder</b> points to the correct letter on the wheel. If it matches the letter read → <code>NOTICE</code>, otherwise <code>EXCEPTION</code>.</p>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Strings in SQL beginnen bei <b>1</b>, Modulo bei <b>0</b> → deshalb <code>resto + 1</code>. Und in <code>triggers.txt</code> stehen schräge Anführungszeichen – in echtem SQL nur gerade <code>'</code>.</p><p lang="en">Strings in SQL start at <b>1</b>, modulo starts at <b>0</b> → that’s why <code>resto + 1</code>. And <code>triggers.txt</code> has curly quotes – real SQL only takes straight <code>'</code>.</p></div></div>
+<pre data-c>
+CREATE OR REPLACE FUNCTION check_nid() RETURNS trigger AS $$
+DECLARE
+    letrasValidas  CHAR(23) := 'TRWAGMYFPDXBNJZSQVHLCKE';
+    letraCorrecta  CHAR;
+    letraLeida     CHAR    := substring(NEW.nid, 9);
+    numero         INTEGER := substring(NEW.nid from 1 for 8)::integer;
+    resto          INTEGER;
+BEGIN
+    resto := numero % 23;
+    letraCorrecta := substring(letrasValidas, resto + 1, 1);
+    IF letraCorrecta = letraLeida THEN
+        NEW.nid := numero::text || letraLeida;
+        RAISE NOTICE 'The NID is correct';
+    ELSE
+        RAISE EXCEPTION 'The NID is not correct';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_nid BEFORE INSERT OR UPDATE ON person
+FOR EACH ROW EXECUTE PROCEDURE check_nid();</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="slotp"></div>
+   <div class="receipt" id="logR"><div style="animation:none">tabla | operacion | usuario | fecha</div></div>
+   <div class="row">
+    <button class="b p" data-lg="INSERT" type="button"><code>INSERT INTO car …</code></button>
+    <button class="b p" data-lg="UPDATE" type="button"><code>UPDATE car …</code></button>
+    <button class="b p" data-lg="DELETE" type="button"><code>DELETE FROM car …</code></button>
+   </div>
+   <hr style="border:0;border-top:2px dashed var(--rule);margin:16px 0">
+   <div class="ppl"><div class="pc" id="pcA"><b class="jp">Ana</b><div class="big" id="ncA">0</div><span class="cap">num_cars</span></div><div class="pc" id="pcB"><b class="jp">Ben</b><div class="big" id="ncB">0</div><span class="cap">num_cars</span></div></div>
+   <div class="row">
+    <button class="b" data-nc="insA" type="button"><code>INSERT car (owner Ana)</code></button>
+    <button class="b" data-nc="insB" type="button"><code>INSERT car (owner Ben)</code></button>
+    <button class="b" data-nc="upd" type="button"><code>UPDATE owner Ana → Ben</code></button>
+    <button class="b" data-nc="del" type="button"><code>DELETE car (Ben)</code></button>
+   </div>
+   <div class="led" id="ncLed" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Beispiel 3 + 4: Fahrtenbuch und Zähler</span><span lang="en">Example 3 + 4: logbook and counter</span></h3>
+   <p lang="de"><b>Audit-Log:</b> Ein AFTER-Trigger druckt bei jeder Änderung einen Bon: welche Tabelle (<code>TG_RELNAME</code>), welche Operation (<code>TG_OP</code>), wer (<code>current_user</code>), wann (<code>now()</code>). Typische Prüfungsaufgabe.</p>
+   <p lang="en"><b>Audit log:</b> an AFTER trigger prints a receipt on every change: which table (<code>TG_RELNAME</code>), which operation (<code>TG_OP</code>), who (<code>current_user</code>), when (<code>now()</code>). A typical exam task.</p>
+<pre data-c>
+CREATE TABLE log (tabla text, operacion text, usuario text, fecha timestamp);
+
+CREATE OR REPLACE FUNCTION f_log() RETURNS trigger AS $$
+BEGIN
+    INSERT INTO log VALUES (TG_RELNAME, TG_OP, current_user, now());
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_log AFTER INSERT OR UPDATE OR DELETE ON car
+FOR EACH ROW EXECUTE PROCEDURE f_log();</pre>
+   <p lang="de"><b>Abgeleitetes Attribut:</b> <code>person.num_cars</code> zählt die Autos. Bei UPDATE laufen <u>beide</u> Zweige: −1 beim alten Besitzer (<code>OLD</code>), +1 beim neuen (<code>NEW</code>).</p>
+   <p lang="en"><b>Derived attribute:</b> <code>person.num_cars</code> counts the cars. On UPDATE <u>both</u> branches run: −1 for the old owner (<code>OLD</code>), +1 for the new one (<code>NEW</code>).</p>
+<pre data-c>
+CREATE OR REPLACE FUNCTION f_num_cars() RETURNS trigger AS $$
+BEGIN
+    IF TG_OP IN ('INSERT','UPDATE') THEN
+        UPDATE person SET num_cars = num_cars + 1 WHERE nid = NEW.owner_nid;
+    END IF;
+    IF TG_OP IN ('DELETE','UPDATE') THEN
+        UPDATE person SET num_cars = num_cars - 1 WHERE nid = OLD.owner_nid;
+    END IF;
+    RETURN NULL;                 -- AFTER: return value ignored
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_num_cars AFTER INSERT OR UPDATE OR DELETE ON car
+FOR EACH ROW EXECUTE PROCEDURE f_num_cars();</pre>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB07 -->
+<section class="st band" id="s7"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>07</div><div><div class="kana">アイシーカード</div><div class="kanji">ICカード</div><div class="lat">Users · Roles</div></div></div><div class="s2"><span>← DB06 <span lang="de">Beispiele</span><span lang="en">Examples</span></span><span>DB08 GRANT →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="cardsRow">
+    <div><div class="ic-card"><div class="chipg"></div><b>ana</b><span style="font:12px 'JetBrains Mono'">CREATE USER</span><br><span class="stampL">LOGIN ✓</span></div><button class="b p" id="lgA" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-gate"/></svg><span lang="de">Durch die Schranke</span><span lang="en">Through the gate</span></button></div>
+    <div><div class="ic-card hexa"><b>grupo_clientes</b><span style="font:12px 'JetBrains Mono'">CREATE ROLE</span><br><span class="stampL">NOLOGIN ✗</span></div><button class="b w" id="lgG" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-gate"/></svg><span lang="de">Durch die Schranke</span><span lang="en">Through the gate</span></button></div>
+   </div>
+   <div class="term" id="lgT" style="margin-top:12px" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Jede Karte ist eine Role</span><span lang="en">Every card is a role</span></h3>
+   <p lang="de">In PostgreSQL gibt es technisch nur <em>roles</em>. Ein <em>user</em> ist eine Role, die durch die Schranke darf (<code>LOGIN</code>). Eine <em>group role</em> ist ein Team-Pass <u>ohne</u> Login: er sammelt Rechte, und du klebst ihn auf Karten.</p>
+   <p lang="en">Technically PostgreSQL only has <em>roles</em>. A <em>user</em> is a role that may pass the gate (<code>LOGIN</code>). A <em>group role</em> is a team pass <u>without</u> login: it collects rights, and you stick it onto cards.</p>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p><code>CREATE USER u</code> ≡ <code>CREATE ROLE u LOGIN</code></p></div></div>
+   <p lang="de">Weitere Schalter (wie im pgAdmin-Tab <i>Privileges</i>):</p>
+   <p lang="en">More switches (like the pgAdmin tab <i>Privileges</i>):</p>
+<pre data-c>
+CREATE ROLE name [WITH]
+    LOGIN | NOLOGIN              -- Can login?
+    PASSWORD 'pw'
+    SUPERUSER | NOSUPERUSER
+    CREATEDB | NOCREATEDB
+    CREATEROLE | NOCREATEROLE
+    INHERIT | NOINHERIT          -- inherit rights from parent roles (default INHERIT)
+    REPLICATION
+    VALID UNTIL '2027-01-01'
+    CONNECTION LIMIT 5;          -- -1 = unlimited
+
+ALTER ROLE name WITH PASSWORD 'neu';
+DROP ROLE name;   -- before: REASSIGN OWNED BY name TO postgres; DROP OWNED BY name;</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="row" style="margin-top:0"><span class="cap" style="align-self:center"><span lang="de">Vorlage:</span><span lang="en">Preset:</span></span><div class="seg" id="rbP"></div></div>
+   <div class="panel2">
+    <div><p class="ph"><svg class="ic"><use href="#i-users"/></svg> audit_role <span class="cap">(group)</span></p><div class="grid4" id="rbG"></div></div>
+    <div><p class="ph"><svg class="ic"><use href="#i-card"/></svg> auditor <span class="cap">(<span lang="de">direkt</span><span lang="en">direct</span>)</span></p><div class="grid4" id="rbD"></div></div>
+   </div>
+   <div class="row">
+    <button class="b" id="rbM" type="button" aria-pressed="false"></button>
+    <div class="seg" id="rbI"></div>
+    <button class="b" id="rbS" type="button" aria-pressed="false"></button>
+   </div>
+   <div class="row"><span class="cap" style="align-self:center"><span lang="de">Testfahrt mit</span><span lang="en">Test ride with</span></span><div class="seg" id="rbT"></div><button class="b p" id="rbGo" type="button"><svg class="ic"><use href="#i-play"/></svg><span lang="de">Als auditor fahren</span><span lang="en">Ride as auditor</span></button></div>
+   <div class="gates4" id="rbOut"></div>
+   <p class="cap" id="rbHint" style="margin-top:10px"></p>
+   <pre data-c id="rbCode"></pre>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Team-Pass auf die Karte kleben</span><span lang="en">Stick the team pass onto the card</span></h3>
+   <p lang="de">Empfehlung aus den Folien: Rechte <u>nicht</u> jedem User einzeln geben, sondern einer <b>Group Role</b> – und die User werden Mitglied: <code>GRANT gruppe TO user;</code></p>
+   <p lang="en">Advice from the slides: don’t give rights to each user one by one – give them to a <b>group role</b> and make users members: <code>GRANT group TO user;</code></p>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de"><code>INHERIT</code> (Standard): Das Mitglied hat die Gruppenrechte <u>automatisch</u>.</span><span lang="en"><code>INHERIT</code> (default): the member has the group’s rights <u>automatically</u>.</span></li>
+    <li><svg class="ic"><use href="#i-lock"/></svg><span lang="de"><code>NOINHERIT</code>: Rechte erst nach <code>SET ROLE gruppe;</code> aktiv.</span><span lang="en"><code>NOINHERIT</code>: rights only after <code>SET ROLE group;</code>.</span></li>
+    <li><svg class="ic"><use href="#i-users"/></svg><span lang="de">Hierarchien: <code>GRANT analyst TO supervisor;</code> → supervisor hat alles von analyst + eigene Rechte.</span><span lang="en">Hierarchies: <code>GRANT analyst TO supervisor;</code> → supervisor has everything from analyst + its own rights.</span></li>
+    <li><svg class="ic"><use href="#i-train"/></svg><span lang="de">Group Roles gelten <u>pro Server</u>, nicht pro Datenbank.</span><span lang="en">Group roles live <u>per server</u>, not per database.</span></li>
+   </ul>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de"><code>REVOKE</code> entfernt nur, was <u>direkt</u> vergeben wurde. Hat der User das Recht noch über eine Gruppe oder <code>PUBLIC</code>, bleibt es. Rechte sind <u>additiv</u> – es gibt kein „DENY“. Probier es im Baukasten: gleiches Recht in beiden Spalten, dann direkt wegnehmen.</p><p lang="en"><code>REVOKE</code> only removes what was granted <u>directly</u>. If the user still has the right via a group or <code>PUBLIC</code>, it stays. Rights are <u>additive</u> – there is no “DENY”. Try it in the builder: same right in both columns, then remove the direct one.</p></div></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB08 -->
+<section class="st band" id="s8"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>08</div><div><div class="kana">ていきけん</div><div class="kanji">定期券</div><div class="lat">GRANT · REVOKE · WITH GRANT OPTION</div></div></div><div class="s2"><span>← DB07 <span lang="de">Rollen</span><span lang="en">Roles</span></span><span>DB09 <span lang="de">Testen</span><span lang="en">Testing</span> →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="stamps" id="stG"></div>
+   <div class="det" id="stD" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Stempel auf dem Pendlerpass</span><span lang="en">Stamps on the commuter pass</span></h3>
+   <p lang="de">Jedes Privileg ist ein Stempel, der erlaubt, etwas mit einem Gleis (einer Tabelle) zu tun. Vergeben (<em>granted</em>) und entzogen (<em>revoked</em>) wird auf Tabellen, Spalten, Views und Funktionen. Nur der <b>Owner</b> und Administratoren sollten das tun.</p>
+   <p lang="en">Each privilege is a stamp that allows doing something with a platform (a table). They are <em>granted</em> and <em>revoked</em> on tables, columns, views and functions. Only the <b>owner</b> and administrators should do this.</p>
+<pre data-c>
+GRANT privilege_name
+ON object_name
+TO { user_name | PUBLIC | role_name }
+[ WITH GRANT OPTION ];
+
+REVOKE privilege_name
+ON object_name
+FROM { user_name | PUBLIC | role_name };
+
+GRANT SELECT, INSERT ON person, car TO r;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO analyst;
+GRANT EXECUTE ON FUNCTION emp_stamp() TO r;
+REVOKE ALL ON car FROM PUBLIC;</pre>
+   <div class="n"><svg class="ic"><use href="#i-ok"/></svg><div><span class="lbl"><span lang="de">MERKE</span><span lang="en">REMEMBER</span></span><p lang="de"><code>TO</code> bei GRANT, <code>FROM</code> bei REVOKE. Andere Objekte: <code>EXECUTE</code> (Funktion), <code>USAGE</code> (Schema/Sequence), <code>CONNECT</code> (Datenbank), <code>CREATE</code> (Schema/DB).</p><p lang="en"><code>TO</code> with GRANT, <code>FROM</code> with REVOKE. Other objects: <code>EXECUTE</code> (function), <code>USAGE</code> (schema/sequence), <code>CONNECT</code> (database), <code>CREATE</code> (schema/DB).</p></div></div>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <p class="cap" style="margin-top:0"><span lang="de">Karte von user_manager · Recht: </span><span lang="en">user_manager’s card · right: </span><code>GRANT UPDATE (brand) ON car TO manager;</code></p>
+   <div class="carrec" id="cpRec"></div>
+   <div class="row">
+    <button class="b p" data-cp="1" type="button"><code>UPDATE car SET brand='Seat';</code></button>
+    <button class="b w" data-cp="2" type="button"><code>UPDATE car SET color='red';</code></button>
+    <button class="b w" data-cp="3" type="button"><code>UPDATE car SET brand='Seat' WHERE id = 3;</code></button>
+    <button class="b" id="cpSel" type="button" aria-pressed="false"></button>
+   </div>
+   <div class="term" id="cpT" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Nur ein Feld darf umgeschrieben werden</span><span lang="en">Only one field may be rewritten</span></h3>
+   <p lang="de">Ein Spaltenrecht öffnet nur ein Fach der Karte. Syntax: Spalte in Klammern <u>vor</u> <code>ON</code> – <code>GRANT UPDATE (brand) ON car TO manager;</code></p>
+   <p lang="en">A column privilege opens only one slot of the card. Syntax: column in brackets <u>before</u> <code>ON</code> – <code>GRANT UPDATE (brand) ON car TO manager;</code></p>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE (Muster D)</span><span lang="en">TRAP (pattern D)</span></span><p lang="de"><code>… WHERE id = 3</code> braucht zusätzlich <b><code>SELECT</code> auf <code>id</code></b>, denn die WHERE-Bedingung <u>liest</u>. Ohne WHERE reicht <code>UPDATE (brand)</code>.</p><p lang="en"><code>… WHERE id = 3</code> also needs <b><code>SELECT</code> on <code>id</code></b>, because the WHERE condition <u>reads</u>. Without WHERE, <code>UPDATE (brand)</code> is enough.</p></div></div>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="chain" id="chN"></div>
+   <div class="led" id="chDp" style="margin-top:14px"></div>
+   <div class="row">
+    <button class="b p" data-ch="g" type="button"><code>GRANT SELECT ON car TO ana;</code></button>
+    <button class="b p" data-ch="go" type="button"><code>… TO ana WITH GRANT OPTION;</code></button>
+    <button class="b" data-ch="ab" type="button"><code>-- ana: GRANT SELECT ON car TO ben;</code></button>
+    <button class="b w" data-ch="r" type="button"><code>REVOKE SELECT ON car FROM ana;</code></button>
+    <button class="b" data-ch="rc" type="button"><code>REVOKE … FROM ana CASCADE;</code></button>
+    <button class="b" data-ch="ro" type="button"><code>REVOKE GRANT OPTION FOR SELECT ON car FROM ana CASCADE;</code></button>
+    <button class="b" data-ch="0" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+   </div>
+   <div class="term" id="chT" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">WITH GRANT OPTION = Karte nachmachen dürfen</span><span lang="en">WITH GRANT OPTION = allowed to copy the card</span></h3>
+   <p lang="de">Mit <code>WITH GRANT OPTION</code> bekommt der Empfänger einen Stern auf den Stempel: er darf das Recht <u>an andere weitergeben</u>. In <code>\dp</code> erscheint das als <code>*</code>, z. B. <code>r*</code>.</p>
+   <p lang="en">With <code>WITH GRANT OPTION</code> the receiver gets a star on the stamp: they may <u>pass the right on</u>. In <code>\dp</code> it shows as <code>*</code>, e.g. <code>r*</code>.</p>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-star"/></svg><span lang="de"><code>REVOKE GRANT OPTION FOR …</code> nimmt nur den Stern weg.</span><span lang="en"><code>REVOKE GRANT OPTION FOR …</code> removes only the star.</span></li>
+    <li><svg class="ic"><use href="#i-trash"/></svg><span lang="de"><code>… CASCADE</code> entfernt auch alles, was weitergegeben wurde.</span><span lang="en"><code>… CASCADE</code> also removes everything that was passed on.</span></li>
+   </ul>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Ohne <code>CASCADE</code> schlägt <code>REVOKE</code> fehl, wenn der Empfänger das Recht schon weitergegeben hat (<em>dependent privileges</em>).</p><p lang="en">Without <code>CASCADE</code>, <code>REVOKE</code> fails if the receiver already passed the right on (<em>dependent privileges</em>).</p></div></div>
+   <p lang="de"><code>\dp</code>-Kürzel: <code>r</code>=SELECT, <code>a</code>=INSERT, <code>w</code>=UPDATE, <code>d</code>=DELETE, <code>D</code>=TRUNCATE, <code>x</code>=REFERENCES, <code>t</code>=TRIGGER, <code>*</code>=mit Grant Option.</p>
+   <p lang="en"><code>\dp</code> letters: <code>r</code>=SELECT, <code>a</code>=INSERT, <code>w</code>=UPDATE, <code>d</code>=DELETE, <code>D</code>=TRUNCATE, <code>x</code>=REFERENCES, <code>t</code>=TRIGGER, <code>*</code>=with grant option.</p>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="stations" id="atS"></div>
+   <div class="row">
+    <button class="b p" id="atG" type="button"><code>GRANT SELECT ON ALL TABLES IN SCHEMA public TO analyst;</code></button>
+    <button class="b" id="atD" type="button" aria-pressed="false"></button>
+    <button class="b w" id="atC" type="button"><code>CREATE TABLE ticket (…);</code></button>
+    <button class="b" id="at0" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+   </div>
+   <div class="res sk" id="atR"><svg class="ic"><use href="#i-key"/></svg><div><span lang="de">Schlüssel = analyst darf lesen. Gestrichelt = kein Recht.</span><span lang="en">Key = analyst may read. Dashed = no right.</span></div></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Neue Gleise bekommen keinen alten Schlüssel</span><span lang="en">New platforms don’t get old keys</span></h3>
+   <p lang="de"><code>ALL TABLES IN SCHEMA</code> verteilt Schlüssel nur für Gleise, die <u>jetzt</u> existieren. Für spätere Tabellen brauchst du <code>ALTER DEFAULT PRIVILEGES</code> (= pgAdmin-Tab <i>Default privileges</i>).</p>
+   <p lang="en"><code>ALL TABLES IN SCHEMA</code> hands out keys only for platforms that exist <u>now</u>. For later tables you need <code>ALTER DEFAULT PRIVILEGES</code> (= pgAdmin tab <i>Default privileges</i>).</p>
+<pre data-c>
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO analyst;</pre>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB09 -->
+<section class="st band" id="s9"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>09</div><div><div class="kana">しうんてん</div><div class="kanji">試運転</div><div class="lat"><span lang="de">Zugriff testen</span><span lang="en">Testing access</span></div></div></div><div class="s2"><span>← DB08 GRANT</span><span>DB10 Quiz →</span></div></div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="led" id="trU" style="font-size:20px"></div>
+   <div class="row">
+    <button class="b p" data-tr="set" type="button"><code>SET ROLE auditor;</code></button>
+    <button class="b" data-tr="reset" type="button"><code>RESET ROLE;</code></button>
+    <button class="b" data-tr="cu" type="button"><code>SELECT current_user;</code></button>
+    <button class="b" data-tr="p" type="button"><code>SELECT * FROM person;</code></button>
+    <button class="b" data-tr="a" type="button"><code>SELECT * FROM accident;</code></button>
+    <button class="b" data-tr="h" type="button"><code>SELECT has_table_privilege('auditor','person','INSERT');</code></button>
+   </div>
+   <div class="term" id="trT" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Karte tauschen: SET ROLE</span><span lang="en">Swap cards: SET ROLE</span></h3>
+   <p lang="de">Mit <code>SET ROLE</code> fährst du kurz mit einer anderen Karte (du musst Mitglied oder Superuser sein). <code>RESET ROLE</code> gibt dir deine eigene zurück. Hier gilt Muster A: auditor darf nur <code>involvedIn</code> und <code>accident</code> lesen.</p>
+   <p lang="en">With <code>SET ROLE</code> you ride with another card for a moment (you must be a member or superuser). <code>RESET ROLE</code> gives your own card back. Pattern A applies here: auditor may only read <code>involvedIn</code> and <code>accident</code>.</p>
+<pre data-c>
+SELECT has_table_privilege('newuser', 'person', 'INSERT');
+SELECT has_column_privilege('newuser', 'car', 'brand', 'UPDATE');
+SELECT current_user;
+-- psql: \du (roles)   \dp tabelle (rights of a table)</pre>
+  </div>
+ </div>
+
+ <div class="k rv">
+  <div class="pic">
+   <div class="route" id="pgR"></div>
+   <div class="info" id="pgI" aria-live="polite"></div>
+   <div class="row"><button class="b p" id="pgN" type="button"><span lang="de">Nächster Halt</span><span lang="en">Next stop</span> →</button><button class="b" id="pg0" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button></div>
+  </div>
+  <div class="txt">
+   <h3><span lang="de">Der pgAdmin-Weg</span><span lang="en">The pgAdmin route</span></h3>
+   <ul class="ico">
+    <li><svg class="ic"><use href="#i-card"/></svg><span lang="de"><b>Neuer User:</b> Login/Group Roles → Create → Login/Group Role. Tabs <i>General</i> (Name), <i>Definition</i> (Passwort, Ablauf, Connection limit), <i>Privileges</i> (Schalter).</span><span lang="en"><b>New user:</b> Login/Group Roles → Create → Login/Group Role. Tabs <i>General</i> (name), <i>Definition</i> (password, expiry, connection limit), <i>Privileges</i> (switches).</span></li>
+    <li><svg class="ic"><use href="#i-users"/></svg><span lang="de"><b>Neue Group Role:</b> Group Roles → New Group Role…</span><span lang="en"><b>New group role:</b> Group Roles → New Group Role…</span></li>
+    <li><svg class="ic"><use href="#i-key"/></svg><span lang="de"><b>Rechte auf Tabelle:</b> Tabelle → Properties → Security/Privileges. Für viele Tabellen: Tables → <i>Grant Wizard…</i> Für eine Spalte: Spalte → Properties → Privileges.</span><span lang="en"><b>Rights on a table:</b> table → Properties → Security/Privileges. For many tables: Tables → <i>Grant Wizard…</i> For one column: column → Properties → Privileges.</span></li>
+    <li><svg class="ic"><use href="#i-bolt"/></svg><span lang="de"><b>Trigger-Funktion:</b> Schemas / public / Trigger Functions → New Trigger Function… · Return type = <code>trigger</code>, Language = <code>plpgsql</code>. Dann <code>CREATE TRIGGER</code> im SQL-Editor.</span><span lang="en"><b>Trigger function:</b> Schemas / public / Trigger Functions → New Trigger Function… · Return type = <code>trigger</code>, Language = <code>plpgsql</code>. Then <code>CREATE TRIGGER</code> in the SQL editor.</span></li>
+   </ul>
+   <div class="n f"><svg class="ic"><use href="#i-alert"/></svg><div><span class="lbl"><span lang="de">FALLE</span><span lang="en">TRAP</span></span><p lang="de">Nach Auswahl der Rechte immer <b>„Add / Change“</b> klicken, sonst wird nichts gespeichert.</p><p lang="en">After choosing rights always click <b>“Add / Change”</b>, otherwise nothing is saved.</p></div></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- DB10 -->
+<section class="st band" id="s10"><div class="wrap">
+ <div class="sign"><div class="s1"><div class="big"><small>DB</small>10</div><div><div class="kana">しゅうてん</div><div class="kanji">終点</div><div class="lat">Quiz · <span lang="de">Endstation</span><span lang="en">Terminus</span></div></div></div><div class="s2"><span>← DB09 <span lang="de">Testen</span><span lang="en">Testing</span></span><span lang="de">Endstation – bitte alle aussteigen</span><span lang="en">Terminus – all passengers please alight</span></div></div>
+ <div class="qz pic" id="qz"></div>
+
+ <details>
+  <summary><span lang="de">Spickzettel (alles Wichtige als Code)</span><span lang="en">Cheat sheet (everything as code)</span></summary>
+<pre data-c>
+-- ===== PL/pgSQL =====
+CREATE OR REPLACE FUNCTION f(p int) RETURNS int AS $$
+DECLARE  x int := 0;  r tab%ROWTYPE;  c tab.col%TYPE;  rec RECORD;
+BEGIN
+  SELECT * INTO r FROM tab WHERE id = p;
+  IF NOT FOUND THEN RAISE EXCEPTION 'id % not found', p; END IF;
+  FOR rec IN SELECT * FROM tab LOOP  x := x + 1;  END LOOP;
+  RAISE NOTICE 'x = %', x;
+  RETURN x;
+END; $$ LANGUAGE plpgsql;
+
+-- ===== TRIGGER =====
+CREATE OR REPLACE FUNCTION tf() RETURNS trigger AS $$
+BEGIN
+  -- NEW (INSERT/UPDATE), OLD (UPDATE/DELETE), TG_OP, TG_WHEN, TG_RELNAME
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;                     -- BEFORE: NULL = skip row
+END; $$ LANGUAGE plpgsql;
+CREATE TRIGGER t {BEFORE|AFTER} INSERT OR UPDATE OR DELETE ON tab
+  FOR EACH {ROW|STATEMENT} EXECUTE PROCEDURE tf();
+DROP TRIGGER t ON tab;
+
+-- ===== USERS / ROLES =====
+CREATE USER u WITH PASSWORD 'pw' [VALID UNTIL '…'] [CONNECTION LIMIT n];
+CREATE ROLE g [INHERIT|NOINHERIT] [CREATEDB] [CREATEROLE] [SUPERUSER] [LOGIN];
+GRANT g TO u;                REVOKE g FROM u;
+SET ROLE u;   RESET ROLE;
+
+-- ===== PRIVILEGES =====
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER | ALL
+  ON tab | ALL TABLES IN SCHEMA public
+  TO u | g | PUBLIC [WITH GRANT OPTION];
+GRANT UPDATE (col) ON tab TO u;
+REVOKE [GRANT OPTION FOR] priv ON tab FROM u [CASCADE];
+SELECT has_table_privilege('u','tab','SELECT');
+SELECT has_column_privilege('u','tab','col','UPDATE');</pre>
+  <ul class="ico">
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de">Trigger-Funktion: <code>RETURNS trigger</code> + <code>LANGUAGE plpgsql</code>?</span><span lang="en">Trigger function: <code>RETURNS trigger</code> + <code>LANGUAGE plpgsql</code>?</span></li>
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de">Richtiges <code>RETURN</code> (NEW / OLD / NULL)?</span><span lang="en">Correct <code>RETURN</code> (NEW / OLD / NULL)?</span></li>
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de"><code>FOR EACH ROW</code>, wenn <code>NEW</code>/<code>OLD</code> benutzt wird?</span><span lang="en"><code>FOR EACH ROW</code> when using <code>NEW</code>/<code>OLD</code>?</span></li>
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de">Erst Funktion, dann Trigger?</span><span lang="en">Function first, then trigger?</span></li>
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de">Gerade <code>'…'</code>, und <code>END IF;</code> / <code>END LOOP;</code> / <code>END;</code> mit Semikolon?</span><span lang="en">Straight <code>'…'</code>, and <code>END IF;</code> / <code>END LOOP;</code> / <code>END;</code> with semicolon?</span></li>
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de">User = <code>CREATE USER … PASSWORD</code>, Gruppe = <code>CREATE ROLE</code>, verbunden mit <code>GRANT gruppe TO user</code>?</span><span lang="en">User = <code>CREATE USER … PASSWORD</code>, group = <code>CREATE ROLE</code>, linked with <code>GRANT group TO user</code>?</span></li>
+   <li><svg class="ic"><use href="#i-ok"/></svg><span lang="de"><code>TO</code> bei GRANT, <code>FROM</code> bei REVOKE? Spaltenrecht <code>UPDATE (spalte)</code> vor <code>ON</code>?</span><span lang="en"><code>TO</code> with GRANT, <code>FROM</code> with REVOKE? Column right <code>UPDATE (col)</code> before <code>ON</code>?</span></li>
+  </ul>
+ </details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <p lang="de">Quelle: Laboratory Lesson 7 „Triggers, users and privileges“ (Prof. Josefa Gómez), <code>triggers.txt</code> und Assignment Lesson 7 · UAH Bases de Datos 2026/27. Namen und Werte in den Simulationen sind Beispiele.</p>
+ <p lang="en">Source: Laboratory Lesson 7 “Triggers, users and privileges” (Prof. Josefa Gómez), <code>triggers.txt</code> and Assignment Lesson 7 · UAH Bases de Datos 2026/27. Names and values in the simulations are examples.</p>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get('dbl-lang','de')==='en'?'en':'de';
+let snd=store.get('dbl-snd','1')==='1';
+const T=(d,e)=>lang==='de'?d:e;
+const R=[];const onLang=f=>{R.push(f);f()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ICON=id=>`<svg class="ic"><use href="#i-${id}"/></svg>`;
+const reflow=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+
+/* ---------- audio ---------- */
+let ac=null,nb=null;
+function A(){if(!snd)return null;try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==='suspended')ac.resume()}catch(e){return null}return ac}
+function tone(f,t,d,type,v){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v||.12,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.05)}
+function noise(t,d,f1,f2,v){const a=A();if(!a)return;if(!nb){nb=a.createBuffer(1,Math.floor(a.sampleRate*1.5),a.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),s=a.currentTime+t;src.buffer=nb;fl.type='bandpass';fl.Q.value=.8;fl.frequency.setValueAtTime(f1,s);fl.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v||.2,s+d*.3);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(a.destination);src.start(s);src.stop(s+d+.05)}
+const S={
+ chime(){tone(1319,0,.6,'sine',.12);tone(1047,.28,.8,'sine',.12)},
+ ok(){tone(2093,0,.08,'square',.045);tone(2093,.12,.08,'square',.045)},
+ no(){tone(196,0,.22,'sawtooth',.07);tone(165,.24,.32,'sawtooth',.07)},
+ tick(){tone(1200,0,.04,'triangle',.06)},
+ stamp(){noise(0,.14,500,120,.35);tone(90,0,.16,'sine',.22)},
+ whoosh(){noise(0,1.1,300,2400,.16)},
+ up(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.18,'triangle',.08))},
+ melody(){[[659,0],[784,.15],[988,.3],[1319,.45],[1175,.62],[1319,.78],[1568,.96]].forEach(([f,t])=>tone(f,t,.24,'triangle',.07))},
+ print(){for(let i=0;i<6;i++)tone(2300+i*70,i*.05,.03,'square',.03)}
+};
+
+/* ---------- language + sound toggles ---------- */
+function setLang(l){lang=l;const h=document.documentElement;h.lang=l;h.dataset.l=l;store.set('dbl-lang',l);$$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));R.forEach(f=>f())}
+$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.tick();setLang(b.dataset.lang)}));
+setLang(lang);
+const sb=$('#snd');
+function drawSnd(){sb.setAttribute('aria-pressed',String(snd));sb.innerHTML=ICON(snd?'snd':'mute')}
+drawSnd();
+sb.addEventListener('click',()=>{snd=!snd;store.set('dbl-snd',snd?'1':'0');drawSnd();if(snd)S.ok()});
+
+/* ---------- doors intro ---------- */
+const doors=$('#doors');
+function openDoors(withSound){if(!doors||doors.classList.contains('open'))return;doors.classList.add('open');if(withSound){S.melody()}setTimeout(()=>doors.remove(),1200)}
+$('#enter').addEventListener('click',()=>{snd=true;store.set('dbl-snd','1');drawSnd();openDoors(true)});
+setTimeout(()=>openDoors(false),2200);
+
+/* ---------- code highlighting + copy ---------- */
+const KW=/\b(CREATE|OR|REPLACE|FUNCTION|RETURNS|AS|DECLARE|BEGIN|END|IF|THEN|ELSE|ELSIF|RETURN|LANGUAGE|TRIGGER|BEFORE|AFTER|INSERT|UPDATE|DELETE|ON|FOR|EACH|ROW|STATEMENT|EXECUTE|PROCEDURE|GRANT|REVOKE|TO|FROM|WITH|OPTION|SELECT|INTO|WHERE|ROLE|USER|PASSWORD|LOOP|EXIT|WHEN|WHILE|IN|RAISE|NOTICE|EXCEPTION|INFO|WARNING|OPEN|FETCH|CLOSE|CURSOR|CASCADE|SET|RESET|ALL|TABLES|SCHEMA|NULL|NEW|OLD|NOT|FOUND|INHERIT|NOINHERIT|LOGIN|NOLOGIN|PUBLIC|PRIVILEGES|IS|TABLE|DROP|ALTER|DEFAULT|VALUES|CONNECTION|LIMIT|AND|VALID|UNTIL)\b/g;
+function cut(line){let q=false;for(let i=0;i<line.length-1;i++){const c=line[i];if(c==="'")q=!q;else if(!q&&c==='-'&&line[i+1]==='-')return i}return -1}
+function hl(src){return src.split('\n').map(line=>{const i=cut(line);const code=i>=0?line.slice(0,i):line,cm=i>=0?line.slice(i):'';return esc(code).replace(KW,'<span class=kw>$1</span>').replace(/&#39;.*?&#39;/g,m=>'<span class=str>'+m+'</span>')+(cm?'<span class=cm>'+esc(cm)+'</span>':'')}).join('\n')}
+function setCode(p,src){p.dataset.src=src;p.innerHTML=hl(src);const b=document.createElement('button');b.type='button';b.className='cp';b.innerHTML='<span lang="de">Kopieren</span><span lang="en">Copy</span>';b.addEventListener('click',()=>{const done=()=>{b.innerHTML='✓ <span lang="de">Kopiert</span><span lang="en">Copied</span>';setTimeout(()=>{b.innerHTML='<span lang="de">Kopieren</span><span lang="en">Copy</span>'},1400)};try{navigator.clipboard.writeText(p.dataset.src).then(done,()=>{})}catch(e){}});p.appendChild(b)}
+$$('pre[data-c]').forEach(p=>{const src=p.textContent.replace(/^\n/,'').replace(/\s+$/,'');if(src)setCode(p,src)});
+
+function term(el,lines){for(const [c,t] of lines){const d=document.createElement('div');d.className=c;d.textContent=t;el.appendChild(d)}el.scrollTop=el.scrollHeight}
+function verdict(el,kind,title,text){const ic={ok:'ok',no:'x',sk:'skip'}[kind]||'skip';el.className='res '+kind;el.innerHTML=ICON(ic)+'<div><b>'+esc(title)+'</b><br>'+esc(text)+'</div>';reflow(el,'pop')}
+function seg(el,opts,cur,cb){const draw=()=>{el.innerHTML=opts.map(o=>`<button type="button" data-v="${o.v}" aria-pressed="${o.v===cur}">${o.de?T(o.de,o.en):o.v}</button>`).join('')};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.v;S.tick();draw();if(cb)cb(cur)});onLang(draw);return{get:()=>cur,set:v=>{cur=v;draw()}}}
+const now=()=>new Date().toTimeString().slice(0,8);
+
+/* ---------- nav + reveal ---------- */
+const navLinks=$$('#nav a');
+const secObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const on=$('#nav a.on');if(on){const nav=$('#nav');nav.scrollTo({left:on.offsetLeft-nav.clientWidth/2+on.clientWidth/2,behavior:'smooth'})}}})},{rootMargin:'-40% 0px -55% 0px'});
+$$('main section').forEach(s=>secObs.observe(s));
+navLinks.forEach(a=>a.addEventListener('click',()=>S.chime()));
+const rvObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
+$$('.rv').forEach(el=>rvObs.observe(el));
+
+/* ---------- DB01 scene ---------- */
+const MAP=[
+ {k:'db',el:null,de:'Bahnhof = Datenbank',en:'Station = database',dx:'Der ganze Bahnhof ist die Datenbank. Alles hier gilt nur in diesem Bahnhof – Trigger gehören zu genau einer Datenbank.',ex:'The whole station is the database. Everything here only counts in this station – triggers belong to exactly one database.'},
+ {k:'table',el:'h-table',de:'Gleis = Tabelle',en:'Platform = table',dx:'Jedes Gleis ist eine Tabelle, z. B. emp, person, car. Rechte (GRANT) gibt es pro Gleis.',ex:'Each platform is a table, e.g. emp, person, car. Rights (GRANT) are given per platform.'},
+ {k:'row',el:'h-row',de:'Fahrgast = Zeile',en:'Passenger = row',dx:'Jeder Fahrgast ist eine Zeile. Einsteigen = INSERT, Karte ändern = UPDATE, Aussteigen = DELETE.',ex:'Each passenger is a row. Boarding = INSERT, changing the card = UPDATE, leaving = DELETE.'},
+ {k:'trigger',el:'h-trigger',de:'Ticketschranke = Trigger',en:'Ticket gate = trigger',dx:'Die Schranke springt automatisch an, sobald jemand durch will. Niemand drückt sie per Hand – genau wie ein Trigger.',ex:'The gate reacts automatically as soon as someone wants to pass. Nobody presses it by hand – just like a trigger.'},
+ {k:'func',el:'h-func',de:'Programm im Automaten = Trigger-Funktion',en:'Program in the machine = trigger function',dx:'Im Automaten steckt ein Programm. Es entscheidet, WAS passiert (prüfen, stempeln, ablehnen). Der Trigger sagt nur WANN.',ex:'A program sits inside the machine. It decides WHAT happens (check, stamp, reject). The trigger only says WHEN.'},
+ {k:'role',el:'h-role',de:'IC-Karte = User / Role',en:'IC card = user / role',dx:'Deine IC-Karte sagt, wer du bist und welche Gleise du betreten darfst. In PostgreSQL ist jede Karte eine Role.',ex:'Your IC card says who you are and which platforms you may enter. In PostgreSQL every card is a role.'},
+ {k:'super',el:'h-super',de:'Stationsbüro = Owner / Superuser',en:'Station office = owner / superuser',dx:'Der Stationsvorsteher besitzt den Bahnhof. Er verteilt Rechte (GRANT) und nimmt sie weg (REVOKE).',ex:'The station master owns the station. He hands out rights (GRANT) and takes them away (REVOKE).'},
+ {k:'board',el:'h-board',de:'Anzeigetafel = RAISE NOTICE',en:'Departure board = RAISE NOTICE',dx:'Durchsagen auf der Tafel: Infos, die die Fahrt nicht stoppen. RAISE EXCEPTION wäre dagegen die Notbremse.',ex:'Announcements on the board: information that doesn’t stop the ride. RAISE EXCEPTION would be the emergency brake.'}
+];
+let mapSel='trigger';
+const hlr=$('#hl');
+function showMap(k,sound){mapSel=k;const m=MAP.find(x=>x.k===k);$$('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===k)));$('#mapInfo').innerHTML='<b>'+esc(T(m.de,m.en))+'</b>'+esc(T(m.dx,m.ex));let bb={x:8,y:8,width:884,height:334};if(m.el){try{bb=$('#'+m.el).getBBox()}catch(e){}}const p=8;hlr.setAttribute('x',bb.x-p);hlr.setAttribute('y',bb.y-p);hlr.setAttribute('width',bb.width+2*p);hlr.setAttribute('height',bb.height+2*p);hlr.setAttribute('opacity','1');if(sound)S.tick()}
+onLang(()=>{$('#chips').innerHTML=MAP.map(m=>`<button type="button" class="chip" data-k="${m.k}" aria-pressed="false">${esc(T(m.de,m.en).replace(' = ',' → '))}</button>`).join('');$('#supT').textContent=T('Owner / Superuser','Owner / superuser');$('#tblT').textContent=T('Gleis = Tabelle','Platform = table');if(!busy){$('#bd2').textContent=T('Nächster Halt: Trigger','Next stop: Trigger')}showMap(mapSel,false)});
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)showMap(c.dataset.k,true)});
+var busy=false;
+function board(a,b){$('#bd1').textContent=a;$('#bd2').textContent=b}
+async function walk(ok){if(busy)return;busy=true;hlr.setAttribute('opacity','0');const pax=$('#pax'),pad=$('#pad'),gd=$('#gd'),role=$('#h-role');role.style.opacity=ok?1:0;pax.style.transition='transform 1.4s linear,opacity .4s';pax.classList.add('walk');pax.style.transform='translate(190px,0px)';S.tick();board('INSERT INTO emp …',T('Trigger prüft …','Trigger checks …'));await wait(1450);
+ if(ok){gd.textContent='OK ✓';gd.setAttribute('fill','#62ff8f');S.ok();pad.style.transform='translateY(46px)';board('BEFORE INSERT → RETURN NEW','NOTICE: '+T('Karte gültig','card valid'));await wait(450);$('#dl').style.transform='translateX(-30px)';$('#dr').style.transform='translateX(30px)';pax.style.transition='transform 1.5s linear,opacity .4s';pax.style.transform='translate(412px,0px)';await wait(1550);pax.style.opacity='0';S.chime();board(T('Zeile gespeichert ✓','row stored ✓'),T('Willkommen an Bord','Welcome aboard'));await wait(900);$('#dl').style.transform='';$('#dr').style.transform='';pad.style.transform=''}
+ else{gd.textContent='STOP ✗';gd.setAttribute('fill','#ff6b5e');S.no();reflow($('#h-trigger'),'shake');board('ERROR: '+T('keine Karte!','no card!'),'RAISE EXCEPTION → '+T('Abbruch','abort'));await wait(1100);pax.style.transition='transform 1.2s linear,opacity .4s';pax.style.transform='translate(0px,0px)';await wait(1250)}
+ pax.classList.remove('walk');pax.style.transition='none';pax.style.transform='translate(0px,0px)';void pax.getBoundingClientRect();pax.style.opacity='1';pax.style.transition='transform 1.4s linear,opacity .4s';role.style.opacity=1;gd.textContent='READY';gd.setAttribute('fill','#62ff8f');board('普通 DB線 Lernlinie',T('Nächster Halt: Trigger','Next stop: Trigger'));busy=false}
+$('#walkOk').addEventListener('click',()=>walk(true));
+$('#walkNo').addEventListener('click',()=>walk(false));
+
+/* ---------- DB02 train ---------- */
+const CARS=[
+ {de:'<b>DECLARE = Gepäckwagen</b>Hier packst du deine Variablen ein, bevor die Fahrt losgeht: <code>amount INTEGER := 30;</code> Der Teil ist optional.',en:'<b>DECLARE = luggage car</b>Here you pack your variables before the ride starts: <code>amount INTEGER := 30;</code> This part is optional.'},
+ {de:'<b>BEGIN … = Fahrgastwagen</b>Die Anweisungen, eine nach der anderen: Zuweisungen, <code>IF</code>, <code>LOOP</code>, <code>SELECT … INTO</code>, <code>RAISE</code>, <code>RETURN</code>.',en:'<b>BEGIN … = passenger car</b>The statements, one after another: assignments, <code>IF</code>, <code>LOOP</code>, <code>SELECT … INTO</code>, <code>RAISE</code>, <code>RETURN</code>.'},
+ {de:'<b>END; = Schlusswagen</b>Hier endet der Block. Ein Block darf einen weiteren Block in sich tragen – wie ein Wagen mit eigenem Abteil. Danach: <code>$$ LANGUAGE plpgsql;</code>',en:'<b>END; = last car</b>The block ends here. A block may contain another block – like a car with its own compartment. Then: <code>$$ LANGUAGE plpgsql;</code>'}
+];
+let carSel=0;
+function drawCar(){$$('.car').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.car===carSel)));$('#carInfo').innerHTML=T(CARS[carSel].de,CARS[carSel].en)}
+onLang(drawCar);
+$$('.car').forEach(c=>c.addEventListener('click',()=>{carSel=+c.dataset.car;S.tick();drawCar()}));
+$('#trnGo').addEventListener('click',()=>{S.whoosh();reflow($('#trn'),'go');setTimeout(S.chime,1250)});
+
+/* ---------- DB02 scope ---------- */
+const SL=['DECLARE','  amount INTEGER := 30;','BEGIN',"  RAISE NOTICE 'The total amount is %', amount;",'  amount := 50;','  DECLARE','    amount INTEGER := 80;','  BEGIN',"    RAISE NOTICE 'The total amount is %', amount;",'  END;',"  RAISE NOTICE 'The total amount is %', amount;",'  RETURN amount;','END;'];
+const ST=[
+ {l:1,o:30,i:0,n:null,de:'Die äußere Variable amount = 30 kommt ins Gepäck.',en:'The outer variable amount = 30 goes into the luggage.'},
+ {l:3,o:30,i:0,n:30,de:'Durchsage: 30.',en:'Announcement: 30.'},
+ {l:4,o:50,i:0,n:null,de:'amount wird auf 50 geändert.',en:'amount is changed to 50.'},
+ {l:6,o:50,i:1,n:null,de:'Neuer innerer Block = Kiosk. Eigene Variable mit gleichem Namen: 80. Die äußere ist nur verdeckt (shadowed).',en:'New inner block = kiosk. Its own variable with the same name: 80. The outer one is just hidden (shadowed).'},
+ {l:8,o:50,i:1,n:80,de:'Im Kiosk sieht man nur die innere: 80.',en:'Inside the kiosk you only see the inner one: 80.'},
+ {l:9,o:50,i:0,n:null,de:'Der innere Block endet – seine Variable verschwindet.',en:'The inner block ends – its variable disappears.'},
+ {l:10,o:50,i:0,n:50,de:'Draußen gilt wieder die äußere: 50, nicht 80!',en:'Outside, the outer one counts again: 50, not 80!'},
+ {l:11,o:50,i:0,n:null,de:'RETURN 50 – fertig.',en:'RETURN 50 – done.'}
+];
+let sStep=-1;
+function drawScope(){const s=ST[sStep];$('#scl').innerHTML=SL.map((l,i)=>`<li class="${s&&s.l===i?'cur':''}">${esc(l)}</li>`).join('');const ov=$('#sov');ov.textContent='amount = '+(s?s.o:'–')+(s&&s.i?T('  (verdeckt)','  (shadowed)'):'');ov.classList.toggle('dim',!!(s&&s.i));$('#si').classList.toggle('show',!!(s&&s.i));const outs=ST.slice(0,sStep+1).filter(x=>x.n!==null).map(x=>'NOTICE:  The total amount is '+x.n);$('#sled').innerHTML=outs.length?outs.map(esc).join('<br>'):'<span class="gr">'+esc(T('Tafel wartet …','board waiting …'))+'</span>';$('#sexp').textContent=s?(sStep+1)+'/'+ST.length+' · '+T(s.de,s.en):T('Drück „Nächster Schritt“.','Press “Next step”.')}
+onLang(drawScope);
+$('#sn').addEventListener('click',()=>{if(sStep<ST.length-1){sStep++;const s=ST[sStep];if(s.n!==null)S.chime();else S.tick();drawScope()}else S.no()});
+$('#sb').addEventListener('click',()=>{if(sStep>-1){sStep--;S.tick();drawScope()}});
+$('#sr').addEventListener('click',()=>{sStep=-1;S.tick();drawScope()});
+
+/* ---------- DB02 record ---------- */
+onLang(()=>{$('#recCap').textContent=$('#recCard').classList.contains('filled')?T('Form erst jetzt bekommen','shape only now'):T('leere Karte – Form unbekannt','empty card – shape unknown')});
+$('#recGo').addEventListener('click',()=>{$('#recCard').classList.add('filled');S.up();R[R.length-1]&&$('#recCap')&&($('#recCap').textContent=T('Form erst jetzt bekommen','shape only now'))});
+$('#recReset').addEventListener('click',()=>{$('#recCard').classList.remove('filled');S.tick();$('#recCap').textContent=T('leere Karte – Form unbekannt','empty card – shape unknown')});
+
+/* ---------- DB03 loops ---------- */
+const rst=$('#rst');
+rst.innerHTML=Array.from({length:8},(_,i)=>{const a=(i*45-90)*Math.PI/180,x=150+110*Math.cos(a),y=150+110*Math.sin(a);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="#fff" stroke="#15181d" stroke-width="3"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="14" fill="#15181d">${i}</text>`}).join('');
+let lN=5,lrun=false,lcum=0;
+const lmode=seg($('#lmode'),[{v:'loop',de:'LOOP + EXIT',en:'LOOP + EXIT'},{v:'while',de:'WHILE',en:'WHILE'},{v:'for',de:'FOR 1..N',en:'FOR 1..N'},{v:'end',de:'Endlos',en:'Endless'}],'loop',()=>drawLoop());
+function loopSrc(){const m=lmode.get();if(m==='loop')return `i := 0;\nLOOP\n  i := i + 1;        -- next station\n  EXIT WHEN i = ${lN};\nEND LOOP;`;if(m==='while')return `i := 0;\nWHILE i < ${lN} LOOP\n  i := i + 1;\nEND LOOP;`;if(m==='for')return `FOR i IN 1..${lN} LOOP\n  RAISE NOTICE 'Station %', i;\nEND LOOP;`;return `i := 0;\nLOOP\n  i := i + 1;        -- no EXIT!\nEND LOOP;`}
+function drawLoop(){$('#lNv').textContent=lN;setCode($('#lcode'),loopSrc())}
+onLang(()=>{drawLoop();if(!lrun)$('#lled').innerHTML='<span class="gr">'+esc(T('Bereit. Wähle Modus und N.','Ready. Pick a mode and N.'))+'</span>'});
+$('#lN').addEventListener('input',e=>{lN=+e.target.value;drawLoop()});
+$('#lgo').addEventListener('click',async()=>{if(lrun)return;lrun=true;const rt=$('#rt'),ri=$('#ri'),led=$('#lled');rt.style.transition='none';lcum=0;rt.style.transform='rotate(0deg)';void rt.getBoundingClientRect();rt.style.transition='';let i=0;ri.textContent='i = 0';const out=[];const m=lmode.get();
+ const step=async()=>{i++;lcum+=45;rt.style.transform=`rotate(${lcum}deg)`;ri.textContent='i = '+i;S.tick();await wait(520)};
+ led.textContent='';
+ if(m==='loop'){while(true){await step();if(i===lN)break}}
+ else if(m==='while'){while(i<lN){await step()}}
+ else if(m==='for'){for(let k=1;k<=lN;k++){await step();out.push('NOTICE:  Station '+k);led.innerHTML=out.map(esc).join('<br>')}}
+ else{for(let k=0;k<16;k++)await step();S.no();led.innerHTML='<span class="rd">'+esc(T('⚠ Endlosschleife! Der Zug hält nie – hier per Hand gestoppt.','⚠ Infinite loop! The train never stops – stopped by hand here.'))+'</span>';lrun=false;return}
+ S.chime();led.innerHTML=(out.length?out.map(esc).join('<br>')+'<br>':'')+'<span class="gr">'+esc(T('Ausgestiegen bei Station '+i+' ✓','Got off at station '+i+' ✓'))+'</span>';lrun=false});
+
+/* ---------- DB03 cursor ---------- */
+const CL=[{id:1,n:'Ana',s:'López'},{id:2,n:'Ben',s:'Kato'},{id:3,n:'Chen',s:'Wu'},{id:4,n:'Dara',s:'Ito'}];
+let cOpen=false,cIdx=0,cFila=null,cFound=null,cOut=[];
+function drawCur(){$('#cshut').classList.toggle('up',cOpen);$('#cq').innerHTML=CL.map((r,i)=>`<div class="pax ${i<cIdx?'gone':''}">#${r.id} ${esc(r.n)}</div>`).join('');$('#cfila').textContent=cFila?`(${cFila.id}, '${cFila.n}', '${cFila.s}')`:'NULL';const f=$('#cfound');f.textContent=cFound===null?'–':(cFound?'true ✓':'false ✗ → EXIT');$('#cled').innerHTML=cOut.length?cOut.join('<br>'):'<span class="gr">'+esc(T('Bahnsteig geschlossen. Erst OPEN.','Platform closed. OPEN first.'))+'</span>'}
+onLang(drawCur);
+$('#copen').addEventListener('click',()=>{if(cOpen){S.no();cOut.push('<span class="rd">ERROR:  cursor "curs1" already in use</span>')}else{cOpen=true;cIdx=0;cFila=null;cFound=null;S.chime();cOut.push(esc('OPEN → '+T('Bahnsteig offen, 4 Fahrgäste warten','platform open, 4 passengers waiting')))}drawCur()});
+$('#cfetch').addEventListener('click',()=>{if(!cOpen){S.no();cOut.push('<span class="rd">ERROR:  cursor "curs1" is not open</span>')}else if(cIdx<CL.length){cFila=CL[cIdx];cIdx++;cFound=true;S.ok();cOut.push(esc(`NOTICE:  id: ${cFila.id}, Name: ${cFila.n}, Surname: ${cFila.s}`))}else{cFila=null;cFound=false;S.tick();cOut.push('<span class="gr">'+esc(T('FETCH: keine Zeile mehr → FOUND = false → EXIT','FETCH: no more rows → FOUND = false → EXIT'))+'</span>')}cOut=cOut.slice(-5);drawCur()});
+$('#cclose').addEventListener('click',()=>{if(!cOpen){S.no();cOut.push('<span class="rd">ERROR:  cursor "curs1" does not exist</span>')}else{cOpen=false;S.tick();cOut.push('CLOSE curs1')}cOut=cOut.slice(-5);drawCur()});
+$('#creset').addEventListener('click',()=>{cOpen=false;cIdx=0;cFila=null;cFound=null;cOut=[];S.tick();drawCur()});
+
+/* ---------- DB03 raise ---------- */
+const rmsg={INFO:['INFO:  Zug fährt pünktlich','INFO:  train is on time'],NOTICE:['NOTICE:  Calling cs_create_job(42)','NOTICE:  Calling cs_create_job(42)'],WARNING:['WARNING:  Bitte zurücktreten','WARNING:  please stand back']};
+let rOut=[];
+function drawR(){$('#rled').innerHTML=rOut.length?rOut.join('<br>'):'<span class="gr">'+esc(T('Transaktion läuft – 3 Zeilen eingefügt.','Transaction running – 3 rows inserted.'))+'</span>'}
+onLang(drawR);
+$$('[data-r]').forEach(b=>b.addEventListener('click',()=>{const lv=b.dataset.r,tr=$('#rtrack');if(tr.classList.contains('stop')){S.no();return}if(lv==='EXCEPTION'){tr.classList.add('stop');reflow(tr,'shake');$('#rtx').classList.add('undo');S.no();rOut.push('<span class="rd">ERROR:  Inexistent ID --&gt; 42</span>','<span class="rd">'+esc(T('→ Abbruch + ROLLBACK: alle 3 INSERTs rückgängig','→ abort + ROLLBACK: all 3 INSERTs undone'))+'</span>')}else{S.chime();rOut.push(esc(T(rmsg[lv][0],rmsg[lv][1]))+' <span class="gr">'+esc(T('(fährt weiter)','(keeps going)'))+'</span>')}rOut=rOut.slice(-4);drawR()}));
+$('#rreset').addEventListener('click',()=>{$('#rtrack').classList.remove('stop');$('#rtx').classList.remove('undo');rOut=[];S.tick();drawR()});
+
+/* ---------- DB04 builder ---------- */
+let gF=false,gT=false;
+const gterm=$('#gterm');
+function drawG(){$('#gFn').innerHTML=gF?'<span class="prog">'+ICON('bolt')+'emp_stamp()</span>':esc(T('(leer)','(empty)'));$('#gTr').innerHTML=gT?ICON('gate')+'<span>BEFORE INSERT OR UPDATE<br>FOR EACH ROW → emp_stamp()</span>':ICON('gate')+'<span>'+esc(T('kein Trigger eingebaut','no trigger installed'))+'</span>'}
+onLang(()=>{drawG();if(!gterm.childElementCount)term(gterm,[['m',T('-- Klick die Schritte in Reihenfolge, oder probier die falschen (gestrichelt).','-- Click the steps in order, or try the wrong ones (dashed).')]])});
+const Q=s=>['q','db=# '+s];
+$('#g1').addEventListener('click',()=>{gF=true;S.up();term(gterm,[Q('CREATE FUNCTION emp_stamp() RETURNS trigger AS $$ … $$ LANGUAGE plpgsql;'),['','CREATE FUNCTION']]);drawG()});
+$('#g2').addEventListener('click',()=>{if(!gF){S.no();term(gterm,[Q('CREATE TRIGGER emp_stamp BEFORE INSERT OR UPDATE ON emp FOR EACH ROW EXECUTE PROCEDURE emp_stamp();'),['e','ERROR:  function emp_stamp() does not exist'],['m',T('-- Erst die Funktion anlegen!','-- Create the function first!')]]);return}if(gT){S.no();term(gterm,[Q('CREATE TRIGGER emp_stamp …'),['e','ERROR:  trigger "emp_stamp" for relation "emp" already exists']]);return}gT=true;S.stamp();term(gterm,[Q('CREATE TRIGGER emp_stamp BEFORE INSERT OR UPDATE ON emp FOR EACH ROW EXECUTE PROCEDURE emp_stamp();'),['','CREATE TRIGGER']]);drawG();reflow($('#gGate'),'flash')});
+$('#g3').addEventListener('click',()=>{if(gT){S.ok();reflow($('#gGate'),'flash');term(gterm,[Q("INSERT INTO emp(name,salary) VALUES ('Ana',1200);"),['m',T('-- Schranke springt automatisch an: prüft + stempelt','-- gate fires automatically: checks + stamps')],['','INSERT 0 1']])}else{S.tick();term(gterm,[Q("INSERT INTO emp(name,salary) VALUES ('Ana',-5);"),['','INSERT 0 1'],['w',T('-- Kein Trigger → niemand prüft. Negatives Gehalt ist drin!','-- No trigger → nobody checks. Negative salary got in!')]])}});
+$('#g4').addEventListener('click',()=>{S.no();term(gterm,[Q('SELECT emp_stamp();'),['e','ERROR:  trigger functions can only be called as triggers'],['m',T('-- Ein Trigger läuft nur durch ein Ereignis.','-- A trigger only runs through an event.')]])});
+$('#g5').addEventListener('click',()=>{S.no();term(gterm,[Q('DROP TRIGGER emp_stamp;'),['e','ERROR:  syntax error at or near ";"'],['m',T('-- DROP TRIGGER braucht ON tabelle.','-- DROP TRIGGER needs ON table.')]])});
+$('#g6').addEventListener('click',()=>{if(!gT){S.no();term(gterm,[Q('DROP TRIGGER emp_stamp ON emp;'),['e','ERROR:  trigger "emp_stamp" for table "emp" does not exist']]);return}gT=false;S.tick();term(gterm,[Q('DROP TRIGGER emp_stamp ON emp;'),['','DROP TRIGGER']]);drawG()});
+$('#g0').addEventListener('click',()=>{gF=false;gT=false;gterm.innerHTML='';S.tick();drawG();term(gterm,[['m',T('-- Neu anfangen.','-- Start over.')]])});
+
+/* ---------- DB04 lane ---------- */
+let lcnt=3,lb=false;
+const ltok=$('#ltok'),ltag=$('#ltag');
+async function lane(mode){if(lb)return;lb=true;ltok.style.transition='none';ltok.style.left='4%';ltag.className='tag';void ltok.offsetWidth;ltok.style.transition='';
+ if(mode==='B'){ltok.style.left='22%';S.tick();await wait(1050);reflow($('#lsB'),'fl');S.stamp();ltag.style.left='22%';ltag.textContent='NEW.lastDate := now() ✓';ltag.className='tag on';verdict($('#lres'),'sk','BEFORE',T('Türsteher prüft und stempelt. count(*) = '+lcnt+' – die neue Zeile ist noch nicht drin.','Doorman checks and stamps. count(*) = '+lcnt+' – the new row is not in yet.'));await wait(1500);ltok.style.left='58%';ltag.style.transition='left 1s ease-in-out';ltag.style.left='58%';await wait(1050);lcnt++;$('#lcnt').textContent=lcnt;S.chime();verdict($('#lres'),'ok','RETURN NEW',T('Zeile mit Stempel gespeichert. Jetzt count(*) = '+lcnt+'.','Row stored with its stamp. Now count(*) = '+lcnt+'.'))}
+ else{ltok.style.left='58%';S.tick();await wait(1050);lcnt++;$('#lcnt').textContent=lcnt;S.ok();await wait(400);ltok.style.left='80%';await wait(1050);reflow($('#lsA'),'fl');S.tick();ltag.style.transition='none';ltag.style.left='80%';ltag.textContent='NEW.lastDate := now()';ltag.className='tag on x';verdict($('#lres'),'ok','AFTER',T('Fotograf sieht count(*) = '+lcnt+' – die neue Zeile ist schon drin. NEW ändern bringt jetzt nichts mehr.','Photographer sees count(*) = '+lcnt+' – the new row is already in. Changing NEW has no effect now.'))}
+ ltag.style.transition='';lb=false}
+$('#lB').addEventListener('click',()=>lane('B'));
+$('#lA').addEventListener('click',()=>lane('A'));
+$('#l0').addEventListener('click',()=>{if(lb)return;lcnt=3;$('#lcnt').textContent=3;ltok.style.left='4%';ltag.className='tag';S.tick()});
+
+/* ---------- DB04 row vs statement ---------- */
+let rsK=3,rsBusy=false;
+function drawRs(){$('#rsKv').textContent=rsK;$('#rsG').innerHTML=Array.from({length:rsK},()=>'<div class="mini"></div>').join('')||'<span class="cap">'+esc(T('(0 Zeilen betroffen)','(0 rows affected)'))+'</span>'}
+onLang(drawRs);
+$('#rsK').addEventListener('input',e=>{rsK=+e.target.value;drawRs()});
+async function runRs(row){if(rsBusy)return;rsBusy=true;drawRs();$('#rsB').innerHTML='';$('#rsN').textContent='0';let n=0;const ring=()=>{n++;$('#rsN').textContent=n;$('#rsB').insertAdjacentHTML('beforeend','<span class="bell">'+ICON(row?'users':'mega')+'</span>')};
+ if(row){const ms=$$('#rsG .mini');for(const m of ms){m.classList.add('hit');ring();S.ok();await wait(380);m.classList.remove('hit')}verdict($('#rsRes'),rsK?'ok':'sk','FOR EACH ROW',T(rsK+'× gefeuert – einmal pro Zeile. NEW/OLD verfügbar.'+(rsK?'':' Bei 0 Zeilen: gar nicht!'),rsK+'× fired – once per row. NEW/OLD available.'+(rsK?'':' With 0 rows: not at all!')))}
+ else{await wait(200);ring();S.chime();verdict($('#rsRes'),'ok','FOR EACH STATEMENT',T('1× gefeuert – egal wie viele Zeilen'+(rsK?'':' (auch bei 0!)')+'. NEW/OLD = NULL.','1× fired – no matter how many rows'+(rsK?'':' (even 0!)')+'. NEW/OLD = NULL.'))}
+ rsBusy=false}
+$('#rsRow').addEventListener('click',()=>runRs(true));
+$('#rsSt').addEventListener('click',()=>runRs(false));
+
+/* ---------- DB05 simulator ---------- */
+const smW=seg($('#smW'),[{v:'BEFORE'},{v:'AFTER'}],'BEFORE',()=>drawSim());
+const smO=seg($('#smO'),[{v:'INSERT'},{v:'UPDATE'},{v:'DELETE'}],'UPDATE',()=>drawSim());
+const smL=seg($('#smL'),[{v:'ROW'},{v:'STATEMENT'}],'ROW',()=>drawSim());
+const smR=seg($('#smR'),[{v:'NEW',de:'RETURN NEW',en:'RETURN NEW'},{v:'OLD',de:'RETURN OLD',en:'RETURN OLD'},{v:'NULL',de:'RETURN NULL',en:'RETURN NULL'},{v:'EXC',de:'RAISE EXCEPTION',en:'RAISE EXCEPTION'}],'NEW',()=>drawSim());
+const BASE=[['Ana',1000],['Carl',900]];
+const cardHTML=(t,r)=>r?`<h4>${t}</h4><div class="v">name = '${r[0]}'</div><div class="v">salary = ${r[1]}</div>`:`<h4>${t}</h4><div class="v">NULL</div>`;
+function simRows(){const o=smO.get(),lv=smL.get();if(lv==='STATEMENT')return{old:null,nw:null};if(o==='INSERT')return{old:null,nw:['Ben',1200]};if(o==='UPDATE')return{old:['Ana',1000],nw:['Ana',1500]};return{old:['Ana',1000],nw:null}}
+function simCalc(){const w=smW.get(),o=smO.get(),lv=smL.get(),r=smR.get();
+ if(r==='EXC')return{k:'no',t:T('Abgebrochen','Aborted'),x:T('RAISE EXCEPTION bricht die ganze Anweisung ab – Rollback, nichts ändert sich.','RAISE EXCEPTION aborts the whole statement – rollback, nothing changes.'),done:false};
+ if(lv==='STATEMENT')return{k:'ok',t:T('Ausgeführt','Done'),x:T('STATEMENT-Trigger: NEW/OLD sind NULL, der Rückgabewert wird ignoriert.','STATEMENT trigger: NEW/OLD are NULL, the return value is ignored.'),done:true};
+ if(w==='AFTER')return{k:'ok',t:T('Ausgeführt','Done'),x:T('AFTER: Die Änderung ist schon passiert, der Rückgabewert wird ignoriert.','AFTER: the change already happened, the return value is ignored.'),done:true};
+ if(r==='NULL')return{k:'sk',t:T('Still übersprungen','Silently skipped'),x:T('BEFORE ROW + RETURN NULL: diese Zeile wird nicht geschrieben – ohne Fehlermeldung.','BEFORE ROW + RETURN NULL: this row is not written – without any error.'),done:false};
+ if(o==='INSERT')return r==='NEW'?{k:'ok',t:T('Eingefügt','Inserted'),x:T('RETURN NEW: Ben wird geschrieben (mit allen Änderungen an NEW).','RETURN NEW: Ben is written (with any changes to NEW).'),done:true}:{k:'sk',t:T('Übersprungen','Skipped'),x:T('OLD ist bei INSERT NULL → wirkt wie RETURN NULL.','OLD is NULL for INSERT → acts like RETURN NULL.'),done:false};
+ if(o==='UPDATE')return r==='NEW'?{k:'ok',t:T('Geändert','Updated'),x:T('RETURN NEW: Ana hat jetzt 1500.','RETURN NEW: Ana now has 1500.'),done:true}:{k:'sk',t:T('Unverändert','Unchanged'),x:T('RETURN OLD schreibt die alte Zeile zurück – die Änderung ist praktisch verworfen.','RETURN OLD writes the old row back – the change is effectively thrown away.'),done:false};
+ return r==='OLD'?{k:'ok',t:T('Gelöscht','Deleted'),x:T('RETURN OLD: Ana wird gelöscht.','RETURN OLD: Ana is deleted.'),done:true}:{k:'no',t:T('FALLE: nichts gelöscht','TRAP: nothing deleted'),x:T('NEW ist bei DELETE NULL → RETURN NEW = RETURN NULL → die Zeile bleibt!','NEW is NULL for DELETE → RETURN NEW = RETURN NULL → the row stays!'),done:false}}
+function tblHTML(rows,hiName){return rows.map(r=>`<div class="${r[0]===hiName?'new':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')||'<div><span>∅</span><span></span></div>'}
+function drawSim(){const {old,nw}=simRows();const lv=smL.get();const to=$('#tOld'),tn=$('#tNew');to.className='tick'+(old?'':' null');tn.className='tick'+(nw?'':' null');to.innerHTML=cardHTML('OLD',old)+(old?'':'<div class="cap">'+esc(lv==='STATEMENT'?'STATEMENT':T('gibt es hier nicht','not available here'))+'</div>');tn.innerHTML=cardHTML('NEW',nw)+(nw?'':'<div class="cap">'+esc(lv==='STATEMENT'?'STATEMENT':T('gibt es hier nicht','not available here'))+'</div>');
+ $('#smBoard').innerHTML=`TG_NAME  = 'trg_emp'<br>TG_WHEN  = '${smW.get()}'<br>TG_LEVEL = '${lv}'<br>TG_OP    = '${smO.get()}'<br>TG_TABLE_NAME = 'emp'`;
+ $('#smBefore').innerHTML=tblHTML(BASE);$('#smAfter').innerHTML='<div><span>?</span><span></span></div>';
+ const r=smR.get(),body=r==='EXC'?"  RAISE EXCEPTION 'Stop!';":'  RETURN '+r+';';
+ setCode($('#smCode'),`CREATE OR REPLACE FUNCTION f_emp() RETURNS trigger AS $$\nBEGIN\n  RAISE NOTICE '% % %', TG_WHEN, TG_LEVEL, TG_OP;\n${body}\nEND;\n$$ LANGUAGE plpgsql;\n\nCREATE TRIGGER trg_emp ${smW.get()} ${smO.get()} ON emp\nFOR EACH ${lv} EXECUTE PROCEDURE f_emp();`);
+ const res=$('#smRes');res.className='res sk';res.innerHTML=ICON('play')+'<div>'+esc(T('Bereit – drück „Trigger auslösen“.','Ready – press “Fire the trigger”.'))+'</div>'}
+onLang(drawSim);
+$('#smGo').addEventListener('click',async()=>{const c=simCalc();reflow($('#smBoard'),'pop');S.tick();await wait(250);verdict($('#smRes'),c.k,c.t,c.x);if(c.k==='ok')S.ok();else if(c.k==='no')S.no();else S.tick();let rows=BASE.map(r=>r.slice()),hi=null;if(c.done){const o=smO.get();if(o==='INSERT'){rows.push(['Ben',1200]);hi='Ben'}else if(o==='UPDATE'){rows[0][1]=1500;hi='Ana'}else rows=rows.filter(r=>r[0]!=='Ana')}$('#smAfter').innerHTML=tblHTML(rows,hi)});
+$('#smTrap').addEventListener('click',()=>{smW.set('BEFORE');smO.set('DELETE');smL.set('ROW');smR.set('NEW');S.tick();drawSim()});
+
+/* ---------- DB06 emp_stamp ---------- */
+const esRows=[];
+function drawEs(){$('#esTbl').innerHTML=esRows.map((r,i)=>`<div class="stampbox ${i===esRows.length-1?'new':''}"><span>${esc(r.n)} · ${esc(r.s)}</span><span>${r.d} · ${esc(r.u)}</span>${i===esRows.length-1?'<span class="stp">検印</span>':''}</div>`).join('')}
+$('#esGo').addEventListener('click',()=>{const n=$('#esN').value.trim(),sv=$('#esS').value.trim(),u=$('#esU').value;
+ if(!n){S.no();verdict($('#esRes'),'no','EXCEPTION','ERROR:  The name cannot be NULL');reflow($('#esRes'),'shake');return}
+ if(sv===''){S.no();verdict($('#esRes'),'no','EXCEPTION',`ERROR:  ${n} has a NULL salary`);return}
+ const s=Number(sv);if(s<0){S.no();verdict($('#esRes'),'no','EXCEPTION',`ERROR:  ${n} cannot have a negative salary`);return}
+ esRows.push({n,s:String(s),d:now(),u});if(esRows.length>4)esRows.shift();S.stamp();verdict($('#esRes'),'ok','RETURN NEW',T(`Gespeichert und gestempelt: lastDate = ${now()}, lastUser = ${u}.`,`Stored and stamped: lastDate = ${now()}, lastUser = ${u}.`));drawEs()});
+$$('[data-es]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.es;if(k==='noname'){$('#esN').value='';$('#esS').value='1200'}else if(k==='nosal'){$('#esN').value='Ben';$('#esS').value=''}else{$('#esN').value='Carl';$('#esS').value='-50'}S.tick();$('#esGo').click()}));
+
+/* ---------- DB06 NID ---------- */
+const LET='TRWAGMYFPDXBNJZSQVHLCKE';
+$('#wl').innerHTML=[...LET].map((c,i)=>{const a=(i*360/23-90)*Math.PI/180,x=140+102*Math.cos(a),y=140+102*Math.sin(a);return `<text id="wl${i}" x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="17" fill="var(--ink)">${c}</text><text x="${(140+78*Math.cos(a)).toFixed(1)}" y="${(140+78*Math.sin(a)+4).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="10" fill="var(--mute)">${i}</text>`}).join('');
+let wcum=0;
+function nidCheck(){const v=$('#nid').value.toUpperCase().replace(/\s/g,'');$('#nid').value=v;const err=$('#nidErr');if(!/^\d{8}[A-Z]$/.test(v)){err.textContent=T('Bitte genau 8 Ziffern + 1 Buchstabe eingeben (z. B. 12345678Z).','Please enter exactly 8 digits + 1 letter (e.g. 12345678Z).');S.no();return}err.textContent='';
+ const num=parseInt(v.slice(0,8),10),rest=num%23,cor=LET[rest],read=v[8];
+ $$('#wl text').forEach(t=>{t.setAttribute('fill',t.id?'var(--ink)':'var(--mute)');t.removeAttribute('text-decoration')});
+ const target=rest*360/23;const curMod=((wcum%360)+360)%360;let delta=target-curMod;if(delta<0)delta+=360;wcum+=delta+360;$('#wp').style.transform=`rotate(${wcum}deg)`;S.whoosh();
+ $('#nidEq').innerHTML=`<span>${num}</span><i>% 23 =</i><span>${rest}</span><i>+1 →</i><span>pos ${rest+1}</span><i>→</i><span>'${cor}'</span><i>${T('gelesen','read')}</i><span>'${read}'</span>`;
+ setTimeout(()=>{const el=$('#wl'+rest);if(el){el.setAttribute('fill','var(--o)');el.setAttribute('text-decoration','underline')}if(cor===read){S.ok();verdict($('#nidRes'),'ok','NOTICE:  The NID is correct',T('Buchstabe passt → Zeile wird eingefügt (RETURN NEW).','Letter matches → row is inserted (RETURN NEW).'))}else{S.no();verdict($('#nidRes'),'no','ERROR:  The NID is not correct',T(`Richtig wäre '${cor}', gelesen wurde '${read}' → RAISE EXCEPTION, nichts eingefügt.`,`Correct would be '${cor}', read was '${read}' → RAISE EXCEPTION, nothing inserted.`))}},1050)}
+$('#nidGo').addEventListener('click',nidCheck);
+$('#nid').addEventListener('input',()=>{$('#nidErr').textContent=''});
+$('#nidRand').addEventListener('click',()=>{const n=Math.floor(Math.random()*1e8);const s=String(n).padStart(8,'0');$('#nid').value=s+LET[n%23];nidCheck()});
+
+/* ---------- DB06 log + num_cars ---------- */
+$$('[data-lg]').forEach(b=>b.addEventListener('click',()=>{const op=b.dataset.lg,r=$('#logR');r.insertAdjacentHTML('beforeend',`<div>car | ${op} | ${esc($('#esU').value)} | ${now()}</div>`);while(r.children.length>7)r.children[1].remove();S.print()}));
+let cars=[],cid=1;
+function drawNc(){$('#ncA').textContent=cars.filter(c=>c.o==='Ana').length;$('#ncB').textContent=cars.filter(c=>c.o==='Ben').length}
+function fly(id,txt){$(id).insertAdjacentHTML('beforeend',`<span class="fly">${txt}</span>`);setTimeout(()=>{const f=$(id+' .fly');if(f)f.remove()},1000)}
+onLang(()=>{if(!$('#ncLed').textContent)$('#ncLed').innerHTML='<span class="gr">'+esc(T('Beide haben 0 Autos.','Both have 0 cars.'))+'</span>'});
+$$('[data-nc]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.nc,led=$('#ncLed');
+ if(k==='insA'||k==='insB'){const o=k==='insA'?'Ana':'Ben';cars.push({id:cid++,o});S.up();fly(o==='Ana'?'#pcA':'#pcB','+1');led.textContent="TG_OP = 'INSERT' → +1 NEW.owner_nid ("+o+')'}
+ else if(k==='upd'){const c=cars.find(c=>c.o==='Ana');if(!c){S.no();led.innerHTML='<span class="rd">'+esc(T('Ana hat kein Auto zum Umschreiben.','Ana has no car to transfer.'))+'</span>';return}c.o='Ben';S.up();fly('#pcA','−1');fly('#pcB','+1');led.textContent="TG_OP = 'UPDATE' → −1 OLD (Ana), +1 NEW (Ben)"}
+ else{const i=cars.findIndex(c=>c.o==='Ben');if(i<0){S.no();led.innerHTML='<span class="rd">'+esc(T('Ben hat kein Auto.','Ben has no car.'))+'</span>';return}cars.splice(i,1);S.tick();fly('#pcB','−1');led.textContent="TG_OP = 'DELETE' → −1 OLD.owner_nid (Ben)"}
+ drawNc()}));
+
+/* ---------- DB07 login ---------- */
+const lgT=$('#lgT');
+onLang(()=>{if(!lgT.childElementCount)term(lgT,[['m',T('-- Wer darf sich anmelden?','-- Who may log in?')]])});
+$('#lgA').addEventListener('click',()=>{S.ok();term(lgT,[['q','$ psql -U ana uni'],['','uni=> '+T('-- drin ✓ (LOGIN)','-- in ✓ (LOGIN)')]])});
+$('#lgG').addEventListener('click',()=>{S.no();term(lgT,[['q','$ psql -U grupo_clientes uni'],['e','FATAL:  role "grupo_clientes" is not permitted to log in'],['m',T('-- Eine Group Role ist nur ein Team-Pass: sie sammelt Rechte.','-- A group role is just a team pass: it collects rights.')]])});
+
+/* ---------- DB07 builder ---------- */
+const TB=['person','car','accident','involvedIn'],PV=['SELECT','INSERT','UPDATE','DELETE'],PI={SELECT:'eye',INSERT:'plus',UPDATE:'pen',DELETE:'trash'};
+const mk=()=>Object.fromEntries(TB.map(t=>[t,Object.fromEntries(PV.map(p=>[p,false]))]));
+let rb={g:mk(),d:mk(),m:true,inh:true,set:false};
+function preset(n){rb={g:mk(),d:mk(),m:true,inh:true,set:false};if(n==='A'){rb.g.involvedIn.SELECT=true;rb.g.accident.SELECT=true}else if(n==='B'){rb.m=false;rb.d.person.INSERT=true;rb.d.car.UPDATE=true}else if(n==='N'){rb.inh=false;TB.forEach(t=>rb.g[t].SELECT=true)}}
+preset('A');
+const rbP=seg($('#rbP'),[{v:'A',de:'Muster A',en:'Pattern A'},{v:'B',de:'Muster B',en:'Pattern B'},{v:'N',de:'NOINHERIT-Falle',en:'NOINHERIT trap'},{v:'0',de:'Leer',en:'Empty'}],'A',v=>{preset(v);rbI.set(rb.inh?'I':'N');drawRb()});
+const rbI=seg($('#rbI'),[{v:'I',de:'INHERIT',en:'INHERIT'},{v:'N',de:'NOINHERIT',en:'NOINHERIT'}],'I',v=>{rb.inh=v==='I';drawRb()});
+const rbT=seg($('#rbT'),PV.map(v=>({v})),'SELECT',()=>{$('#rbOut').innerHTML=''});
+function grid(id,src){$(id).innerHTML='<span></span>'+PV.map(p=>`<span class="h">${p}</span>`).join('')+TB.map(t=>`<span class="t">${t}</span>`+PV.map(p=>`<button type="button" class="tg" data-t="${t}" data-p="${p}" aria-pressed="${src[t][p]}" aria-label="${p} ON ${t}">${ICON(PI[p])}</button>`).join('')).join('')}
+function eff(t,p){if(rb.set&&rb.m)return rb.g[t][p]?'g':'';if(rb.d[t][p])return 'd';if(rb.m&&rb.inh&&rb.g[t][p])return 'g';return ''}
+function rbSql(){const L=[`CREATE USER auditor WITH PASSWORD 'abc'${rb.inh?'':' NOINHERIT'};`,'CREATE ROLE audit_role;'];const add=(src,who)=>{PV.forEach(p=>{const ts=TB.filter(t=>src[t][p]);if(ts.length)L.push(`GRANT ${p} ON ${ts.join(', ')} TO ${who};`)})};add(rb.g,'audit_role');add(rb.d,'auditor');if(rb.m)L.push('GRANT audit_role TO auditor;');if(rb.set&&rb.m)L.push('-- as auditor:','SET ROLE audit_role;');return L.join('\n')}
+function drawRb(){grid('#rbG',rb.g);grid('#rbD',rb.d);const M=$('#rbM');M.setAttribute('aria-pressed',String(rb.m));M.innerHTML=(rb.m?ICON('ok'):ICON('x'))+'<code>GRANT audit_role TO auditor</code>';const Sb=$('#rbS');Sb.setAttribute('aria-pressed',String(rb.set));Sb.innerHTML=(rb.set?ICON('ok'):ICON('x'))+'<code>SET ROLE audit_role</code>';Sb.classList.toggle('p',rb.set);M.classList.toggle('p',rb.m);
+ const both=TB.some(t=>PV.some(p=>rb.d[t][p]&&rb.g[t][p]));$('#rbHint').textContent=both?T('Hinweis: Ein Recht steht in beiden Spalten. Nimm das direkte weg – über die Gruppe bleibt es (REVOKE-Falle).','Note: a right is in both columns. Remove the direct one – it stays via the group (REVOKE trap).'):(rb.set?T('Nach SET ROLE zählen nur die Rechte von audit_role – die direkten von auditor nicht!','After SET ROLE only audit_role’s rights count – not auditor’s direct ones!'):(!rb.inh&&rb.m?T('NOINHERIT: Gruppenrechte erst nach SET ROLE aktiv.','NOINHERIT: group rights only after SET ROLE.'):''));
+ setCode($('#rbCode'),rbSql());$('#rbOut').innerHTML=''}
+onLang(drawRb);
+['#rbG','#rbD'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.tg');if(!b)return;const src=id==='#rbG'?rb.g:rb.d;src[b.dataset.t][b.dataset.p]=!src[b.dataset.t][b.dataset.p];S.stamp();drawRb()}));
+$('#rbM').addEventListener('click',()=>{rb.m=!rb.m;if(!rb.m)rb.set=false;S.tick();drawRb()});
+$('#rbS').addEventListener('click',()=>{if(!rb.m&&!rb.set){S.no();$('#rbHint').textContent='ERROR:  permission denied to set role "audit_role" – '+T('auditor ist kein Mitglied.','auditor is not a member.');return}rb.set=!rb.set;S.tick();drawRb()});
+$('#rbGo').addEventListener('click',async()=>{const p=rbT.get(),out=$('#rbOut');out.innerHTML=TB.map(t=>`<div class="g4" id="g4-${t}"><b>${t}</b>…</div>`).join('');for(const t of TB){await wait(380);const e=eff(t,p),el=$('#g4-'+t);if(e){el.className='g4 ok';el.innerHTML=`<b>${t}</b>${ICON('ok')} ${esc(T('offen','open'))} · ${esc(e==='d'?T('direkt','direct'):T('über Gruppe','via group'))}`;S.ok()}else{el.className='g4 no';el.innerHTML=`<b>${t}</b>${ICON('x')} permission denied for table ${t}`;S.no()}}});
+
+/* ---------- DB08 stamps ---------- */
+const STP=[
+ {p:'SELECT',i:'eye',dp:'r',de:'Schauen: die Fahrgäste auf dem Gleis ansehen (lesen).',en:'Look: view the passengers on the platform (read).',sql:'GRANT SELECT ON person TO secretary;'},
+ {p:'INSERT',i:'plus',dp:'a',de:'Einsteigen lassen: neue Zeilen einfügen (auch nur bestimmte Spalten).',en:'Let board: insert new rows (also only certain columns).',sql:'GRANT INSERT ON person TO newuser;'},
+ {p:'UPDATE',i:'pen',dp:'w',de:'Umschreiben: bestehende Zeilen ändern (auch spaltenweise).',en:'Rewrite: change existing rows (also per column).',sql:'GRANT UPDATE (brand) ON car TO manager;'},
+ {p:'DELETE',i:'trash',dp:'d',de:'Aussteigen lassen: Zeilen löschen.',en:'Let leave: delete rows.',sql:'GRANT DELETE ON car TO supervisor;'},
+ {p:'TRUNCATE',i:'broom',dp:'D',de:'Bahnsteig leerfegen: die ganze Tabelle auf einmal leeren.',en:'Sweep the platform: empty the whole table at once.',sql:'GRANT TRUNCATE ON log TO administrator;'},
+ {p:'REFERENCES',i:'link',dp:'x',de:'Umsteigeverbindung bauen: einen Fremdschlüssel auf diese Tabelle anlegen.',en:'Build a transfer link: create a foreign key pointing to this table.',sql:'GRANT REFERENCES ON person TO r;'},
+ {p:'TRIGGER',i:'bolt',dp:'t',de:'Schranke einbauen: Trigger auf der Tabelle anlegen.',en:'Install a gate: create triggers on the table.',sql:'GRANT TRIGGER ON emp TO r;'},
+ {p:'ALL',i:'key',dp:'arwdDxt',de:'Alle Stempel oben zusammen – der Generalschlüssel.',en:'All stamps above together – the master key.',sql:'GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO administrator;'}
+];
+let stSel='SELECT';
+function drawSt(){$('#stG').innerHTML=STP.map(s=>`<button type="button" class="sp" data-p="${s.p}" aria-pressed="${s.p===stSel}">${ICON(s.i)}${s.p}</button>`).join('');const s=STP.find(x=>x.p===stSel);$('#stD').innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span class="big">${ICON(s.i).replace('class="ic"','class="ic" style="width:40px;height:40px"')}</span><div><b class="jp" style="font-size:20px">${s.p}</b><br><span class="cap">\\dp: <code>${s.dp}</code></span></div></div><p style="margin:0 0 8px">${esc(T(s.de,s.en))}</p><code>${esc(s.sql)}</code>`;reflow($('#stD'),'pop')}
+onLang(drawSt);
+$('#stG').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;stSel=b.dataset.p;S.stamp();drawSt()});
+
+/* ---------- DB08 column privilege ---------- */
+let cpBrand='Fiat',cpSelId=false;
+const cpT=$('#cpT');
+function drawCp(){$('#cpRec').innerHTML=[['id','3',cpSelId,'SELECT'],['brand',`'${cpBrand}'`,true,'UPDATE'],['color',"'blue'",false,''],['year','2015',false,'']].map(([k,v,o,w])=>`<div class="cf ${o?'open':''}"><span>${k} = ${esc(v)}</span><span title="${w}">${ICON(o?'key':'lock')}${w?'<small style="font:600 11px Inter">'+w+'</small>':''}</span></div>`).join('');const b=$('#cpSel');b.setAttribute('aria-pressed',String(cpSelId));b.classList.toggle('p',cpSelId);b.innerHTML=(cpSelId?ICON('ok'):ICON('x'))+'<code>GRANT SELECT (id) ON car TO manager;</code>'}
+onLang(()=>{drawCp();if(!cpT.childElementCount)term(cpT,[['m',T('-- verbunden als user_manager (Mitglied von manager)','-- connected as user_manager (member of manager)')]])});
+$$('[data-cp]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cp;
+ if(k==='1'){cpBrand='Seat';S.ok();term(cpT,[Q("UPDATE car SET brand='Seat';"),['','UPDATE 5']])}
+ else if(k==='2'){S.no();term(cpT,[Q("UPDATE car SET color='red';"),['e','ERROR:  permission denied for table car']])}
+ else{if(cpSelId){cpBrand='Seat';S.ok();term(cpT,[Q("UPDATE car SET brand='Seat' WHERE id = 3;"),['','UPDATE 1']])}else{S.no();term(cpT,[Q("UPDATE car SET brand='Seat' WHERE id = 3;"),['e','ERROR:  permission denied for table car'],['m',T('-- WHERE liest id → braucht SELECT (id)!','-- WHERE reads id → needs SELECT (id)!')]])}}
+ drawCp()}));
+$('#cpSel').addEventListener('click',()=>{cpSelId=!cpSelId;S.stamp();term(cpT,[Q(cpSelId?'GRANT SELECT (id) ON car TO manager;':'REVOKE SELECT (id) ON car FROM manager;'),['',cpSelId?'GRANT':'REVOKE']]);drawCp()});
+
+/* ---------- DB08 grant option chain ---------- */
+let chA='',chB='';
+const chT=$('#chT');
+function drawCh(){const node=(name,role,st,from)=>`<div class="nd ${st?'':'none'}"><b>${name}</b><span class="cap">${role}</span><br>${st?`<span class="pv">${ICON('eye')}SELECT${st==='r*'?' '+ICON('star'):''}</span>`:`<span class="pv">${ICON('x')}${esc(T('nichts','nothing'))}</span>`}${from&&st?`<div class="cap">${esc(T('von','from'))} ${from}</div>`:''}</div>`;
+ $('#chN').innerHTML=node('postgres','owner','r*','')+node('ana','user',chA,'postgres')+node('ben','user',chB,'ana');
+ const parts=['postgres=arwdDxt/postgres'];if(chA)parts.push('ana='+chA+'/postgres');if(chB)parts.push('ben=r/ana');$('#chDp').innerHTML='\\dp car<br>'+esc(parts.join(', '))}
+onLang(()=>{drawCh();if(!chT.childElementCount)term(chT,[['m',T('-- Gib ana das Recht, mit und ohne Stern.','-- Give ana the right, with and without the star.')]])});
+$$('[data-ch]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ch;
+ if(k==='g'){if(!chA)chA='r';S.stamp();term(chT,[Q('GRANT SELECT ON car TO ana;'),['','GRANT']])}
+ else if(k==='go'){chA='r*';S.stamp();term(chT,[Q('GRANT SELECT ON car TO ana WITH GRANT OPTION;'),['','GRANT']])}
+ else if(k==='ab'){if(chA==='r*'){chB='r';S.ok();term(chT,[['m','-- SET ROLE ana;'],Q('GRANT SELECT ON car TO ben;'),['','GRANT']])}else if(chA==='r'){S.no();term(chT,[['m','-- SET ROLE ana;'],Q('GRANT SELECT ON car TO ben;'),['w','WARNING:  no privileges were granted for "car"'],['m',T('-- ana hat keinen Stern (keine GRANT OPTION).','-- ana has no star (no GRANT OPTION).')]])}else{S.no();term(chT,[['m','-- SET ROLE ana;'],Q('GRANT SELECT ON car TO ben;'),['e','ERROR:  permission denied for table car']])}}
+ else if(k==='r'){if(chB){S.no();term(chT,[Q('REVOKE SELECT ON car FROM ana;'),['e','ERROR:  dependent privileges exist'],['w','HINT:  Use CASCADE to revoke them too.']])}else{chA='';S.tick();term(chT,[Q('REVOKE SELECT ON car FROM ana;'),['','REVOKE']])}}
+ else if(k==='rc'){chA='';chB='';S.tick();term(chT,[Q('REVOKE SELECT ON car FROM ana CASCADE;'),['','REVOKE'],['m',T('-- ana und ben verlieren das Recht.','-- ana and ben both lose the right.')]])}
+ else if(k==='ro'){if(chA==='r*')chA='r';chB='';S.tick();term(chT,[Q('REVOKE GRANT OPTION FOR SELECT ON car FROM ana CASCADE;'),['','REVOKE'],['m',T('-- ana behält SELECT, nur der Stern ist weg. ben verliert alles.','-- ana keeps SELECT, only the star is gone. ben loses everything.')]])}
+ else{chA='';chB='';chT.innerHTML='';S.tick()}
+ drawCh()}));
+
+/* ---------- DB08 all tables ---------- */
+let atT=[],atDef=false;
+function atReset(){atT=['person','car','accident','involvedIn'].map(n=>({n,k:false}));atDef=false}
+atReset();
+function drawAt(){$('#atS').innerHTML=atT.map(t=>`<span class="stn ${t.k?'k':''}">${ICON(t.k?'key':'lock')}${t.n}</span>`).join('');const b=$('#atD');b.setAttribute('aria-pressed',String(atDef));b.classList.toggle('p',atDef);b.innerHTML=(atDef?ICON('ok'):ICON('x'))+'<code>ALTER DEFAULT PRIVILEGES … GRANT SELECT ON TABLES TO analyst;</code>'}
+onLang(drawAt);
+$('#atG').addEventListener('click',()=>{atT.forEach(t=>t.k=true);S.stamp();verdict($('#atR'),'ok','GRANT',T('Alle Gleise, die es JETZT gibt, haben einen Schlüssel.','Every platform that exists NOW has a key.'));drawAt()});
+$('#atD').addEventListener('click',()=>{atDef=!atDef;S.tick();drawAt()});
+$('#atC').addEventListener('click',()=>{const n='ticket'+(atT.length>4?atT.length-3:'');atT.push({n,k:atDef});if(atDef){S.ok();verdict($('#atR'),'ok','CREATE TABLE',T(`${n} bekommt den Schlüssel automatisch (Default privileges).`,`${n} gets the key automatically (default privileges).`))}else{S.no();verdict($('#atR'),'no',T('FALLE','TRAP'),T(`${n} ist neu – ALL TABLES galt nur für die alten Gleise. Kein Schlüssel!`,`${n} is new – ALL TABLES only covered the old platforms. No key!`))}drawAt()});
+$('#at0').addEventListener('click',()=>{atReset();S.tick();const r=$('#atR');r.className='res sk';r.innerHTML=ICON('key')+'<div>'+esc(T('Schlüssel = analyst darf lesen. Gestrichelt = kein Recht.','Key = analyst may read. Dashed = no right.'))+'</div>';drawAt()});
+
+/* ---------- DB09 set role ---------- */
+let trRole='postgres';
+const trT=$('#trT');
+function drawTr(){$('#trU').innerHTML='current_user = <span class="gr">'+trRole+'</span>'}
+onLang(()=>{drawTr();if(!trT.childElementCount)term(trT,[['m',T('-- Du bist als postgres verbunden (Superuser).','-- You are connected as postgres (superuser).')]])});
+$$('[data-tr]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.tr;
+ if(k==='set'){trRole='auditor';S.whoosh();term(trT,[Q('SET ROLE auditor;'),['','SET']])}
+ else if(k==='reset'){trRole='postgres';S.tick();term(trT,[Q('RESET ROLE;'),['','RESET']])}
+ else if(k==='cu'){S.tick();term(trT,[Q('SELECT current_user;'),['',' current_user\n--------------\n '+trRole]])}
+ else if(k==='p'){if(trRole==='auditor'){S.no();term(trT,[Q('SELECT * FROM person;'),['e','ERROR:  permission denied for table person']])}else{S.ok();term(trT,[Q('SELECT * FROM person;'),['','(4 rows)']])}}
+ else if(k==='a'){S.ok();term(trT,[Q('SELECT * FROM accident;'),['','(3 rows)']])}
+ else{S.tick();term(trT,[Q("SELECT has_table_privilege('auditor','person','INSERT');"),['',' has_table_privilege\n---------------------\n f']])}
+ drawTr()}));
+
+/* ---------- DB09 pgAdmin route ---------- */
+const PG=[{de:'Disconnect Server',en:'Disconnect Server',dx:'Rechtsklick auf den Server → Disconnect Server.',ex:'Right-click the server → Disconnect Server.'},{de:'Properties…',en:'Properties…',dx:'Rechtsklick auf den Server → Properties…',ex:'Right-click the server → Properties…'},{de:'Username',en:'Username',dx:'Im Feld Username die neue Rolle eintragen (z. B. auditor) → OK.',ex:'Enter the new role in the Username field (e.g. auditor) → OK.'},{de:'Connect',en:'Connect',dx:'Wieder verbinden – jetzt arbeitest du mit den Rechten dieser Rolle.',ex:'Connect again – now you work with that role’s rights.'}];
+let pgS=-1;
+function drawPg(){$('#pgR').innerHTML=PG.map((p,i)=>`<div class="rs ${i<=pgS?'on':''}"><i></i>${esc(T(p.de,p.en))}</div>`).join('');$('#pgI').innerHTML=pgS<0?esc(T('Vier Halte bis zum Test als anderer User.','Four stops until you test as another user.')):'<b>'+(pgS+1)+'. '+esc(T(PG[pgS].de,PG[pgS].en))+'</b>'+esc(T(PG[pgS].dx,PG[pgS].ex))}
+onLang(drawPg);
+$('#pgN').addEventListener('click',()=>{if(pgS<PG.length-1){pgS++;if(pgS===PG.length-1)S.chime();else S.tick();drawPg()}else S.no()});
+$('#pg0').addEventListener('click',()=>{pgS=-1;S.tick();drawPg()});
+
+/* ---------- DB10 quiz ---------- */
+const QZ=[
+ {q:['Kann man einen Trigger manuell aufrufen?','Can you call a trigger manually?'],o:[['Nein, nur durch ein Ereignis','No, only through an event'],['Ja, mit SELECT trigger();','Yes, with SELECT trigger();'],['Ja, mit CALL','Yes, with CALL']],x:['Ein Trigger läuft nur automatisch bei INSERT/UPDATE/DELETE.','A trigger only runs automatically on INSERT/UPDATE/DELETE.']},
+ {q:['Welchen Rückgabetyp braucht eine Trigger-Funktion?','Which return type does a trigger function need?'],o:[['trigger','trigger'],['void','void'],['record','record'],['integer','integer']],x:['RETURNS trigger + LANGUAGE plpgsql.','RETURNS trigger + LANGUAGE plpgsql.']},
+ {q:['BEFORE ROW-Trigger mit RETURN NULL. Was passiert?','BEFORE ROW trigger with RETURN NULL. What happens?'],o:[['Die Zeile wird still übersprungen','The row is silently skipped'],['Fehlermeldung','An error is shown'],['Die Zeile wird normal geschrieben','The row is written normally']],x:['Kein Fehler – die Operation für diese Zeile fällt einfach weg.','No error – the operation for this row is simply dropped.']},
+ {q:['BEFORE DELETE … RETURN NEW. Was passiert?','BEFORE DELETE … RETURN NEW. What happens?'],o:[['Nichts wird gelöscht','Nothing is deleted'],['Die Zeile wird gelöscht','The row is deleted'],['Alle Zeilen werden gelöscht','All rows are deleted']],x:['NEW ist bei DELETE NULL → wie RETURN NULL. Richtig wäre RETURN OLD.','NEW is NULL for DELETE → like RETURN NULL. Correct is RETURN OLD.']},
+ {q:['Bei welchen Operationen gibt es OLD?','For which operations does OLD exist?'],o:[['UPDATE und DELETE','UPDATE and DELETE'],['INSERT und UPDATE','INSERT and UPDATE'],['Nur INSERT','Only INSERT']],x:['OLD = Zeile vorher. Bei INSERT gibt es kein Vorher.','OLD = the row before. INSERT has no “before”.']},
+ {q:['FOR EACH STATEMENT, UPDATE trifft 0 Zeilen. Wie oft feuert der Trigger?','FOR EACH STATEMENT, UPDATE hits 0 rows. How often does the trigger fire?'],o:[['1×','1×'],['0×','0×'],['Fehler','Error']],x:['STATEMENT-Trigger feuern einmal pro Befehl – auch bei 0 Zeilen.','Statement triggers fire once per command – even with 0 rows.']},
+ {q:['Nach AFTER INSERT zählt count(*) die neue Zeile …','After AFTER INSERT, count(*) counts the new row …'],o:[['… schon mit','… already'],['… noch nicht','… not yet']],x:['AFTER = die Änderung ist schon passiert.','AFTER = the change has already happened.']},
+ {q:['CREATE USER u ist gleich …','CREATE USER u is the same as …'],o:[['CREATE ROLE u LOGIN','CREATE ROLE u LOGIN'],['CREATE ROLE u','CREATE ROLE u'],['GRANT LOGIN TO u','GRANT LOGIN TO u']],x:['Ein User ist eine Role mit LOGIN. CREATE ROLE allein ist NOLOGIN.','A user is a role with LOGIN. CREATE ROLE alone is NOLOGIN.']},
+ {q:['Was bewirkt WITH GRANT OPTION?','What does WITH GRANT OPTION do?'],o:[['Der Empfänger darf das Recht weitergeben','The receiver may pass the right on'],['Das Recht gilt auch für zukünftige Tabellen','The right also covers future tables'],['Der Empfänger wird Superuser','The receiver becomes superuser']],x:['In \\dp sieht man das als * (z. B. r*).','In \\dp it shows as * (e.g. r*).']},
+ {q:['User hat SELECT direkt UND über eine Gruppe. Nach REVOKE SELECT … FROM user?','User has SELECT directly AND via a group. After REVOKE SELECT … FROM user?'],o:[['Er hat weiterhin SELECT über die Gruppe','They still have SELECT via the group'],['Er hat kein SELECT mehr','They have no SELECT anymore'],['Fehlermeldung','An error is shown']],x:['REVOKE entfernt nur das direkte Recht. Rechte sind additiv.','REVOKE only removes the direct right. Rights are additive.']},
+ {q:['GRANT SELECT ON ALL TABLES IN SCHEMA public gilt für …','GRANT SELECT ON ALL TABLES IN SCHEMA public applies to …'],o:[['nur jetzt existierende Tabellen','only tables that exist now'],['auch zukünftige Tabellen','future tables too']],x:['Für zukünftige: ALTER DEFAULT PRIVILEGES.','For future ones: ALTER DEFAULT PRIVILEGES.']},
+ {q:['Richtige Syntax für ein Spaltenrecht?','Correct syntax for a column privilege?'],o:[['GRANT UPDATE (brand) ON car TO m;','GRANT UPDATE (brand) ON car TO m;'],['GRANT UPDATE ON car(brand) TO m;','GRANT UPDATE ON car(brand) TO m;'],['GRANT UPDATE car.brand TO m;','GRANT UPDATE car.brand TO m;']],x:['Spalte in Klammern direkt nach dem Privileg, vor ON.','Column in brackets right after the privilege, before ON.']},
+ {q:['User ist Mitglied einer Gruppe, aber NOINHERIT. Wann hat er die Gruppenrechte?','User is a group member but NOINHERIT. When do they have the group rights?'],o:[['Erst nach SET ROLE gruppe','Only after SET ROLE group'],['Sofort','Immediately'],['Nie','Never']],x:['INHERIT (Standard) = automatisch, NOINHERIT = erst mit SET ROLE.','INHERIT (default) = automatic, NOINHERIT = only with SET ROLE.']}
+];
+let qOrder=[],qi=0,qScore=0,qMarks=[],qAns=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function qStart(){qOrder=QZ.map((q,i)=>({i,o:shuffle(q.o.map((x,k)=>k))}));qi=0;qScore=0;qMarks=QZ.map(()=>'');qAns=false;drawQ()}
+function drawQ(){const el=$('#qz');const line='<div class="qline">'+qMarks.map(m=>`<i class="${m}"></i>`).join('')+'</div>';
+ if(qi>=QZ.length){el.innerHTML=line+`<p class="qq">${esc(T('Endstation!','Terminus!'))} ${qScore} / ${QZ.length}</p><p>${esc(qScore===QZ.length?T('Perfekt – du bist bereit für den 10.12.','Perfect – you’re ready for 10 Dec.'):qScore>=10?T('Sehr gut! Schau dir die rot gestreiften Halte nochmal an.','Very good! Have another look at the striped stops.'):T('Fahr die Stationen nochmal ab und versuch es erneut.','Ride the stations again and retry.'))}</p><button class="b p" id="qRe" type="button">${ICON('reset')}${esc(T('Nochmal fahren','Ride again'))}</button>`;$('#qRe').addEventListener('click',()=>{S.tick();qStart()});return}
+ const o=qOrder[qi],q=QZ[o.i];el.innerHTML=line+`<p class="cap">${esc(T('Frage','Question'))} ${qi+1} / ${QZ.length}</p><p class="qq">${esc(T(q.q[0],q.q[1]))}</p><div class="opts">${o.o.map(k=>`<button class="b" type="button" data-k="${k}">${esc(T(q.o[k][0],q.o[k][1]))}</button>`).join('')}</div><div id="qFb"></div>`;
+ $$('.opts .b',el).forEach(b=>b.addEventListener('click',()=>{if(qAns)return;qAns=true;const k=+b.dataset.k,ok=k===0;$$('.opts .b',el).forEach(x=>{if(+x.dataset.k===0)x.classList.add('right');else if(x===b)x.classList.add('wrong')});if(ok){qScore++;S.ok()}else S.no();qMarks[qi]=ok?'ok':'no';$$('.qline i',el)[qi].className=qMarks[qi];const fb=$('#qFb');verdict(fb,ok?'ok':'no',ok?T('Richtig!','Correct!'):T('Nicht ganz.','Not quite.'),T(q.x[0],q.x[1]));fb.insertAdjacentHTML('beforeend','');const nx=document.createElement('button');nx.className='b p';nx.type='button';nx.style.marginTop='10px';nx.textContent=qi===QZ.length-1?T('Zur Endstation →','To the terminus →'):T('Nächste Station →','Next station →');nx.addEventListener('click',()=>{qi++;qAns=false;if(qi>=QZ.length)S.melody();else S.tick();drawQ()});el.appendChild(nx)}))}
+qStart();
+onLang(()=>{if(!qAns)drawQ()});
+}
+</script>
+</body>
+</html>
